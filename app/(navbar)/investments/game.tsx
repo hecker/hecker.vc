@@ -73,9 +73,9 @@ export default function Game() {
                 !cell &&
                 "hover:bg-neutral-200 active:scale-[0.97] dark:hover:bg-neutral-800",
               line.includes(i) &&
-                (outcome.kind === "lost"
-                  ? "!bg-neutral-300 dark:!bg-neutral-700"
-                  : "!bg-[#d97757] text-white"),
+                (outcome.kind === "won"
+                  ? "!bg-neutral-900 text-white dark:!bg-neutral-100 dark:text-neutral-900"
+                  : "!bg-neutral-300 dark:!bg-neutral-700"),
               over && !line.includes(i) && "opacity-40",
             )}
           >
