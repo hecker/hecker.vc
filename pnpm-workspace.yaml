@@ -9,3 +9,4 @@ onlyBuiltDependencies:
 overrides:
   "next>postcss": "^8.5.16"
   "js-yaml@4": "^4.2.0"
+  "postcss-selector-parser@<6.1.5": "^6.1.5"
