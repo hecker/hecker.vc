@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <section>
-      <h1 className="font-bold text-3xl font-serif">Privacy</h1>
+      <h1 className="text-2xl font-medium tracking-[-0.025em]">Privacy</h1>
       <div className="prose prose-neutral dark:prose-invert text-neutral-800 dark:text-neutral-200">
         <p>This is my personal site. It collects as little as it can.</p>
         <h3>Analytics</h3>

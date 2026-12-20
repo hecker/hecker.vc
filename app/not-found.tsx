@@ -119,7 +119,7 @@ const NotFoundPage: React.FC = () => {
 
   return (
     <section className="flex flex-col items-center justify-center text-center">
-      <h1 className="font-bold text-3xl font-serif mb-2">404</h1>
+      <h1 className="text-2xl font-medium tracking-[-0.025em] mb-2">404</h1>
       <p className="my-5 max-w-[500px] text-neutral-800 dark:text-neutral-200 mb-4">
         {errorMessage}
       </p>

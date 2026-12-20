@@ -35,10 +35,12 @@ export default function HomePage() {
   // SpotifyStatus's first fetch() picks up the preloaded response.
   preload("/api/spotify", { as: "fetch", crossOrigin: "anonymous" });
   return (
-    <section>
-      <h1 className="font-bold text-3xl font-serif">Jan Hecker</h1>
-      <p className="my-5 max-w-[500px] text-neutral-800 dark:text-neutral-200">
-        <>
+    <section className="max-w-[540px] max-md:mt-6">
+      <h1 className="text-2xl font-medium tracking-[-0.025em] text-neutral-900 dark:text-neutral-50">
+        Jan Hecker
+      </h1>
+      <div className="mt-5 leading-[1.7] text-neutral-700 dark:text-neutral-300">
+        <p>
           I'm building{" "}
           <EntityLink
             href="https://anivahealth.com/?utm_source=hecker.vc&utm_medium=referral&utm_campaign=personal-site&utm_content=home"
@@ -48,31 +50,32 @@ export default function HomePage() {
           </EntityLink>
           , Europe’s diagnostics infrastructure. Offer lab tests in any town,
           through one API.
-        </>
-      </p>
-      <div className="flex items-center my-8 flex-row">
+        </p>
+      </div>
+      <div className="flex items-center my-8">
         <Image
           title="Jan Hecker"
           alt="Jan Hecker"
-          className="rounded-full grayscale pointer-events-none"
+          className="size-[88px] rounded-full grayscale pointer-events-none ring-1 ring-black/5 dark:ring-white/10"
           src={avatar}
           placeholder="blur"
-          width={100}
+          width={176}
+          height={176}
           priority
           draggable={false}
         />
-        <div className="ml-6 md:ml-6 space-y-2">
+        <div className="ml-6 space-y-1.5 text-[15px]">
           <SpotifyStatus />
           <SpotifyFollowers />
           <GithubFollowers />
         </div>
       </div>
-      <p className="my-5 max-w-[600px] text-neutral-800 dark:text-neutral-200">
-        <>
-          Ex-founder of{" "}
-          <EntityLink logo="/logos/vamos.png">vamos!</EntityLink> (
+      <div className="space-y-5 leading-[1.7] text-neutral-700 dark:text-neutral-300">
+        <p>
+          Before that, I founded{" "}
+          <EntityLink logo="/logos/vamos.png">vamos!</EntityLink>, which was{" "}
           <Link
-            className="underline transition-all decoration-neutral-400 dark:decoration-neutral-600 underline-offset-2 decoration-[0.1em]"
+            className="link"
             href="https://www.businessinsider.de/gruenderszene/business/koelner-studenten-app-wird-an-jodel-verkauft-kommt-jetzt-der-relaunch/"
             target="_blank"
             rel="noopener noreferrer"
@@ -83,20 +86,20 @@ export default function HomePage() {
           <EntityLink href="https://jodel.com/de/" logo="/logos/jodel.png">
             Jodel
           </EntityLink>
-          ). Curious builder, health
-          enthusiast. Working out more.{" "}
-          <PrefetchLink
-            className="underline transition-all decoration-neutral-400 dark:decoration-neutral-600 underline-offset-2 decoration-[0.1em]"
-            href="/weight"
-          >
+          .
+        </p>
+        <p>
+          Curious builder and health enthusiast. <Age /> years old, working out
+          more, currently at{" "}
+          <PrefetchLink className="link" href="/weight">
             <Suspense fallback={<InlineNumberSkeleton />}>
               <WeightKg />
             </Suspense>{" "}
             kg
           </PrefetchLink>
-          . <Age /> years old.
-        </>
-      </p>
+          .
+        </p>
+      </div>
     </section>
   );
 }

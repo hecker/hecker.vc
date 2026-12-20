@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default function WeightPage() {
   return (
     <section>
-      <h1 className="font-bold text-3xl font-serif mb-4">Weight</h1>
+      <h1 className="text-2xl font-medium tracking-[-0.025em] mb-4">Weight</h1>
       <p className="prose prose-neutral dark:prose-invert text-neutral-800 dark:text-neutral-200 mb-8">
         I believe in transparency and accountability. Here's my weight journey,
         automatically tracked and shared because data is beautiful – and because

@@ -37,7 +37,7 @@ async function Gate() {
   return (
     <>
       <LogView />
-      <h1 className="font-bold text-3xl font-serif">Investments</h1>
+      <h1 className="text-2xl font-medium tracking-[-0.025em]">Investments</h1>
       <div className="prose prose-neutral dark:prose-invert text-neutral-800 dark:text-neutral-200">
         <p>Companies I back as an angel, and funds I&rsquo;m an LP in.</p>
         {[...portfolio].map(([title, items]) => (
@@ -51,7 +51,7 @@ async function Gate() {
 function SignIn() {
   return (
     <>
-      <h1 className="font-bold text-3xl font-serif">Investments</h1>
+      <h1 className="text-2xl font-medium tracking-[-0.025em]">Investments</h1>
       <p className="my-5 max-w-[600px] text-neutral-800 dark:text-neutral-200">
         You won. Sign in with Google to see the list. Any account works, I just
         like to know who&rsquo;s reading.

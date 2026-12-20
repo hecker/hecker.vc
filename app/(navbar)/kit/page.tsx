@@ -199,7 +199,9 @@ function KitList({ title, items }: { title: string; items: Item[] }) {
 export default function KitPage() {
   return (
     <section>
-      <h1 className="font-bold text-3xl font-serif">Tech &amp; Tools Kit</h1>
+      <h1 className="text-2xl font-medium tracking-[-0.025em]">
+        Tech &amp; Tools Kit
+      </h1>
       <div className="prose prose-neutral dark:prose-invert text-neutral-800 dark:text-neutral-200">
         <p>
           The hardware and tools I use every day. Some links are referral links

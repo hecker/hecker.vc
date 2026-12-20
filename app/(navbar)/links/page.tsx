@@ -59,7 +59,7 @@ export const metadata: Metadata = {
 export default function LinksPage() {
   return (
     <section>
-      <h1 className="font-bold text-3xl font-serif mb-4">Links</h1>
+      <h1 className="text-2xl font-medium tracking-[-0.025em] mb-4">Links</h1>
       <div className="grid gap-2 grid-cols-1 md:grid-cols-3">
         <SocialLink
           href="https://x.com/janheckercom"

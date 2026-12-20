@@ -19,7 +19,7 @@ export default function DatePage() {
           draggable={false}
         />
         <div>
-          <h1 className="font-bold text-2xl font-serif">Jan Hecker</h1>
+          <h1 className="text-xl font-medium tracking-[-0.02em]">Jan Hecker</h1>
           <p className="text-neutral-500 dark:text-neutral-400">
             Founder, Berlin &amp; Helsinki
           </p>

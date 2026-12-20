@@ -44,7 +44,7 @@ export default function Game() {
   return (
     <div className="flex flex-col">
       <div>
-        <h1 className="font-bold text-3xl font-serif">Private</h1>
+        <h1 className="text-2xl font-medium tracking-[-0.025em]">Private</h1>
         <p
           key={status}
           className="my-5 text-neutral-800 dark:text-neutral-200"
@@ -67,7 +67,7 @@ export default function Game() {
             onClick={() => play(i)}
             disabled={over || !!cell}
             className={clsx(
-              "size-20 sm:size-24 rounded-lg font-serif text-4xl transition-[background-color,opacity,scale] duration-150 ease-out",
+              "size-20 sm:size-24 rounded-lg text-4xl transition-[background-color,opacity,scale] duration-150 ease-out",
               "bg-neutral-100 dark:bg-neutral-900",
               !over &&
                 !cell &&

@@ -11,10 +11,11 @@ export default {
     },
     extend: {
       fontFamily: {
-        serif: ["var(--font-baskerville)"],
+        sans: ["var(--font-geist)", "system-ui", "sans-serif"],
+        mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
       },
       animation: {
-        "spin-slow": "spin 3s linear infinite",
+        "spin-slow": "spin-slow 3s linear infinite",
       },
     },
   },

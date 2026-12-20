@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function NotionPage() {
   return (
     <section>
-      <h1 className="cursor-notion font-bold text-3xl font-serif">
+      <h1 className="cursor-notion text-2xl font-medium tracking-[-0.025em]">
         My Notion Services
       </h1>
       <div className="prose prose-neutral dark:prose-invert text-neutral-800 dark:text-neutral-200">

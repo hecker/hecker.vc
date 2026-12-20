@@ -1,15 +1,20 @@
 import "./global.css";
 import clsx from "clsx";
-import { Libre_Baskerville } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import React from "react";
 
-const baskerville = Libre_Baskerville({
+const geist = Geist({
   subsets: ["latin"],
-  weight: "400",
-  variable: "--font-baskerville",
+  variable: "--font-geist",
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
   display: "swap",
 });
 
@@ -79,8 +84,9 @@ export default function RootLayout({
       // The inline script below may set data-spotify before hydration.
       suppressHydrationWarning
       className={clsx(
-        "cursor-black dark:cursor-white text-black bg-white dark:text-white dark:bg-[#111010]",
-        baskerville.variable,
+        "font-sans cursor-black dark:cursor-white text-black bg-white dark:text-white dark:bg-[#111010]",
+        geist.variable,
+        geistMono.variable,
       )}
     >
       <head>

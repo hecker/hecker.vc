@@ -45,7 +45,7 @@ function parseHighlightText(highlight: string) {
 function Section({ title, data }: { title: string; data: Entry[] }) {
   return (
     <section className="mt-12 break-inside-avoid-page">
-      <h2 className="font-serif text-xl mb-5 pb-2 border-b border-neutral-200 dark:border-neutral-800">
+      <h2 className="text-lg font-medium tracking-[-0.015em] mb-5 pb-2 border-b border-neutral-200 dark:border-neutral-800">
         {title}
       </h2>
       <div className="space-y-7">
@@ -96,7 +96,7 @@ export default function CVPage() {
   const { work, education, extracurricular, skills } = CV_DATA;
   return (
     <section className="max-w-[640px]">
-      <h1 className="font-bold text-3xl font-serif">Jan Hecker</h1>
+      <h1 className="text-2xl font-medium tracking-[-0.025em]">Jan Hecker</h1>
       <p className="mt-4 text-neutral-600 dark:text-neutral-400">
         Berlin, Germany
         <span className="text-neutral-400 dark:text-neutral-600"> · </span>
@@ -122,7 +122,7 @@ export default function CVPage() {
       <Section title="Extracurricular" data={extracurricular} />
 
       <section className="mt-12 break-inside-avoid">
-        <h2 className="font-serif text-xl mb-5 pb-2 border-b border-neutral-200 dark:border-neutral-800">
+        <h2 className="text-lg font-medium tracking-[-0.015em] mb-5 pb-2 border-b border-neutral-200 dark:border-neutral-800">
           Skills &amp; Interests
         </h2>
         <dl className="grid grid-cols-1 sm:grid-cols-[110px_1fr] gap-x-6 gap-y-1 sm:gap-y-3">

@@ -103,7 +103,7 @@ function FollowerLink({
       rel="noopener noreferrer"
       target="_blank"
       href={href}
-      className="flex flex-shrink-0 items-center gap-2 text-neutral-500 dark:text-neutral-400"
+      className="flex flex-shrink-0 items-center gap-2 text-neutral-500 dark:text-neutral-400 transition-colors duration-150 hover:text-neutral-900 dark:hover:text-neutral-200"
     >
       {icon}
       <span>

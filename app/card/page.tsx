@@ -40,7 +40,9 @@ export default function CardPage() {
         <div className="items-center rounded-lg shadow-lg hover:shadow-xl overflow-hidden p-4 mt-4">
           <div className="flex flex-col items-start gap-1">
             <div className="border-dashed border-l-2 pl-4">
-              <h1 className="font-bold text-2xl font-serif">Jan Hecker</h1>
+              <h1 className="text-xl font-medium tracking-[-0.02em]">
+                Jan Hecker
+              </h1>
               <p>
                 {contact.work.role} at{" "}
                 <Link href={contact.work.website}>{contact.work.company}</Link>
@@ -51,7 +53,7 @@ export default function CardPage() {
         </div>
 
         <div className="items-center rounded-lg shadow-lg hover:shadow-2xl overflow-hidden p-4 mt-8">
-          <h2 className="font-bold text-2xl font-serif mt-2 mb-2">
+          <h2 className="text-xl font-medium tracking-[-0.02em] mt-2 mb-2">
             Contact Details
           </h2>
           <div className="flex flex-col items-start gap-2">
@@ -98,7 +100,9 @@ export default function CardPage() {
           </div>
         </div>
         <div className="items-center rounded-lg shadow-lg hover:shadow-2xl overflow-hidden p-4 mt-8">
-          <h2 className="font-bold text-2xl font-serif mt-2 mb-2">Links</h2>
+          <h2 className="text-xl font-medium tracking-[-0.02em] mt-2 mb-2">
+            Links
+          </h2>
           <div className="flex flex-col gap-3">
             {contact.socials.linkedin && (
               <Link

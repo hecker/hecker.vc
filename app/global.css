@@ -37,7 +37,7 @@ html {
 }
 
 .prose a {
-  @apply font-normal transition-all decoration-neutral-400 dark:decoration-neutral-600 underline-offset-2 decoration-[0.1em];
+  @apply font-normal transition-all decoration-neutral-300 dark:decoration-neutral-700 underline-offset-[3px] decoration-[0.08em];
 }
 
 .prose img {
@@ -61,13 +61,13 @@ html {
 }
 
 .prose h1 {
-  @apply font-serif text-neutral-700 dark:text-neutral-200;
+  @apply font-medium tracking-[-0.02em] text-neutral-700 dark:text-neutral-200;
 }
 .prose h2 {
-  @apply font-serif text-neutral-700 dark:text-neutral-200;
+  @apply font-medium tracking-[-0.02em] text-neutral-700 dark:text-neutral-200;
 }
 .prose h3 {
-  @apply font-serif text-neutral-700 dark:text-neutral-200;
+  @apply font-medium tracking-[-0.02em] text-neutral-700 dark:text-neutral-200;
 }
 
 /* transitions.dev — motion tokens (number pop-in + skeleton pulse) */
@@ -102,6 +102,7 @@ html {
 }
 
 .t-digit-group {
+  font-variant-numeric: tabular-nums;
   display: inline-flex;
   align-items: baseline;
 }
@@ -256,8 +257,9 @@ html {
 /* Underline + regular weight so entity links look identical inside and
    outside .prose (e.g. the homepage intro). Only anchors — the linkless
    span variant (e.g. vamos!) must not read as clickable. */
-a.t-entity {
-  @apply font-normal underline transition-all decoration-neutral-400 dark:decoration-neutral-600 underline-offset-2 decoration-[0.1em];
+a.t-entity,
+.link {
+  @apply font-normal text-neutral-900 dark:text-neutral-100 underline decoration-neutral-300 dark:decoration-neutral-700 underline-offset-[3px] decoration-[0.08em] transition-[text-decoration-color] duration-150 ease-out hover:decoration-neutral-500 dark:hover:decoration-neutral-400;
 }
 
 /* text-decoration doesn't propagate into atomic inline boxes, so the
@@ -353,6 +355,25 @@ a .t-digit {
     opacity: 1;
     transform: none;
     filter: none;
+  }
+}
+
+/* Keyframes for animate-spin-slow (tailwind.config.ts). The explicit
+   `from` matters: the icon is also a .t-stagger-line whose resting
+   transform is translateY(0), and a to-only rotate(360deg) interpolates
+   from that as a matrix, identity to identity, so the icon never turned. */
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin-slow {
+    animation: none;
   }
 }
 
