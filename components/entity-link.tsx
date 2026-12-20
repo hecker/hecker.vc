@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 
 type EntityLinkProps = {
-  /* Path under /public, e.g. "/logos/aniva.png" */
+  /* Path under /public, e.g. "/logos/aniva.png", or an image/data URL */
   logo: string;
   /* "circle" for people, "rounded" for company marks */
   shape?: "circle" | "rounded";
@@ -39,6 +39,7 @@ export default function EntityLink({
         height={32}
         loading="eager"
         fetchPriority="low"
+        unoptimized={!logo.startsWith("/")}
         draggable={false}
       />
     </span>

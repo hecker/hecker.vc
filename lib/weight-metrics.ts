@@ -13,7 +13,7 @@ export interface WeightEntry {
   fatMassPercent: string;
 }
 
-function getCredentialsFromEnv(): string {
+export function getCredentialsFromEnv(): string {
   const credentialsEnvVar = process.env.GOOGLE_SERVICE_ACCOUNT_CREDENTIALS;
 
   if (!credentialsEnvVar) {
