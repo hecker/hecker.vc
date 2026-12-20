@@ -341,6 +341,21 @@ a .t-digit {
   }
 }
 
+/* List variant (e.g. /investments): with a fine pointer it keeps the
+   slide-in reveal and the row truncates instead of wrapping; without one
+   the mark has a reserved slot and just shows. */
+@media not ((hover: hover) and (pointer: fine)) {
+  .t-entity.t-entity-list .t-entity-logo {
+    width: calc(var(--entity-size) + var(--entity-gap));
+  }
+
+  .t-entity.t-entity-list .t-entity-logo img {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
 /* Streaming-line slot: reserved before first paint by the inline script in
    app/layout.tsx when a recent track is stored, so the client-restored
    "Currently streaming" line doesn't shift the page on refresh. */
