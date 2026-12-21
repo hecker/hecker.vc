@@ -28,7 +28,7 @@ const hardware: Item[] = [
   },
   {
     name: "Dell UltraSharp U3224KB",
-    href: "https://www.dell.com/en-us/search/u3224kb",
+    href: "https://www.dell.com/en-us/shop/dell-ultrasharp-32-6k-monitor-u3224kb/apd/210-bhbz/monitors-monitor-accessories",
     logo: "/logos/dell.png",
     note: "32″ 6K monitor",
   },
@@ -45,14 +45,14 @@ const hardware: Item[] = [
     note: "the other keyboard on my desk",
   },
   {
-    name: "Logitech MX Master 3",
-    href: "https://www.logitech.com/products/mice/mx-master-3.html",
+    name: "Logitech MX Master 4",
+    href: "https://www.logitech.com/products/mice/mx-master-4.html",
     logo: "/logos/logitech.png",
     note: "mouse",
   },
   {
-    name: "iPhone 17 Pro",
-    href: "https://www.apple.com/iphone-17-pro/",
+    name: "iPhone",
+    href: "https://support.apple.com/en-us/125090",
     logo: "/logos/apple.png",
     note: "phone",
   },
@@ -70,6 +70,12 @@ const building: Item[] = [
     href: "https://claude.com/product/claude-code",
     logo: "/logos/claude.png",
     note: "programming, with way too many MCP servers",
+  },
+  {
+    name: "Orca",
+    href: "https://www.onorca.dev",
+    logo: "/logos/orca.png",
+    note: "runs my coding agents in parallel, each in its own worktree",
   },
   {
     name: "Devin",
@@ -90,6 +96,12 @@ const building: Item[] = [
     note: "docs, notes & projects",
   },
   {
+    name: "GitHub",
+    href: "https://github.com",
+    logo: "/logos/github.png",
+    note: "code, and more and more of what used to live in Notion",
+  },
+  {
     name: "Granola",
     href: "https://join.granola.ai/t/kx3c279pvk",
     logo: "/logos/granola.png",
@@ -100,6 +112,18 @@ const building: Item[] = [
     href: "https://www.figma.com",
     logo: "/logos/figma.png",
     note: "designing",
+  },
+  {
+    name: "Yaak",
+    href: "https://yaak.app",
+    logo: "/logos/yaak.png",
+    note: "API client",
+  },
+  {
+    name: "Tailscale",
+    href: "https://tailscale.com",
+    logo: "/logos/tailscale.png",
+    note: "private network between my Macs and phone",
   },
   {
     name: "Raycast",
@@ -114,9 +138,9 @@ const building: Item[] = [
     note: "AI browser",
   },
   {
-    name: "Superhuman",
-    href: "https://superhuman.com/refer/3c8uwohx",
-    logo: "/logos/superhuman.png",
+    name: "Scape",
+    href: "https://api.v2.scape.app/open?referral=01a264f9820f7672918f9e30c0d0c2066caba8ced6fc68f18a42f308",
+    logo: "/logos/scape.png",
     note: "email",
   },
   {
