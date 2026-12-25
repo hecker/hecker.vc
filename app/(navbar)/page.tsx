@@ -7,6 +7,7 @@ import avatar from "app/(navbar)/jan.jpeg";
 import contactData from "../card/contact.json";
 import SpotifyStatus from "components/spotify-status";
 import EntityLink from "components/entity-link";
+import Page from "components/page";
 import PrefetchLink from "components/prefetch-link";
 import {
   SpotifyFollowers,
@@ -35,11 +36,12 @@ export default function HomePage() {
   // SpotifyStatus's first fetch() picks up the preloaded response.
   preload("/api/spotify", { as: "fetch", crossOrigin: "anonymous" });
   return (
-    <section className="max-w-[540px] max-md:mt-6">
-      <h1 className="text-2xl font-medium tracking-[-0.025em] text-neutral-900 dark:text-neutral-50">
-        Jan Hecker
-      </h1>
-      <div className="mt-5 leading-[1.7] text-neutral-700 dark:text-neutral-300">
+    <Page
+      title="Jan Hecker"
+      titleClassName="text-neutral-900 dark:text-neutral-50"
+      className="max-w-[540px]"
+    >
+      <div className="text-neutral-700 dark:text-neutral-300">
         <p>
           I'm building{" "}
           <EntityLink
@@ -52,7 +54,7 @@ export default function HomePage() {
           through one API.
         </p>
       </div>
-      <div className="flex items-center my-8">
+      <div className="flex items-center gap-para">
         <Image
           title="Jan Hecker"
           alt="Jan Hecker"
@@ -64,13 +66,13 @@ export default function HomePage() {
           priority
           draggable={false}
         />
-        <div className="ml-6 space-y-1.5 text-[15px]">
+        <div className="space-y-row text-[15px] leading-6">
           <SpotifyStatus />
           <SpotifyFollowers />
           <GithubFollowers />
         </div>
       </div>
-      <div className="space-y-5 leading-[1.7] text-neutral-700 dark:text-neutral-300">
+      <div className="space-y-para text-neutral-700 dark:text-neutral-300">
         <p>
           Before that, I founded{" "}
           <EntityLink logo="/logos/vamos.png">vamos!</EntityLink>, which was{" "}
@@ -100,6 +102,6 @@ export default function HomePage() {
           .
         </p>
       </div>
-    </section>
+    </Page>
   );
 }

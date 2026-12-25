@@ -54,12 +54,12 @@ export default function Navbar() {
     <aside className="print:hidden md:w-[150px] md:flex-shrink-0 -mx-6 md:mx-0 md:px-0 text-sm">
       <div className="lg:sticky lg:top-20">
         <nav
-          className="flex overflow-hidden flex-row md:flex-col items-start relative px-4 md:px-0 pb-0 fade md:overflow-auto scroll-pr-6 md:relative"
+          className="flex overflow-hidden flex-row md:flex-col items-start relative px-3.5 md:px-0 pb-0 fade md:overflow-auto scroll-pr-6 md:relative"
           id="nav"
         >
           <div
             ref={listRef}
-            className="relative flex flex-row md:flex-col gap-0.5 pr-10 mb-2 mt-2 md:mt-0"
+            className="relative flex flex-row md:flex-col gap-0.5 pr-10 mb-section mt-2 md:mt-0"
           >
             {pill && (
               <div

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import WeightChart from "./weight-chart";
 import { Metadata } from "next";
+import Page, { Prose } from "components/page";
 import Digits from "components/digits";
 import { cachedWeights, Skeleton } from "components/metrics";
 
@@ -15,17 +16,18 @@ export const metadata: Metadata = {
 
 export default function WeightPage() {
   return (
-    <section>
-      <h1 className="text-2xl font-medium tracking-[-0.025em] mb-4">Weight</h1>
-      <p className="prose prose-neutral dark:prose-invert text-neutral-800 dark:text-neutral-200 mb-8">
-        I believe in transparency and accountability. Here's my weight journey,
-        automatically tracked and shared because data is beautiful – and because
-        I can.
-      </p>
+    <Page title="Weight">
+      <Prose>
+        <p>
+          I believe in transparency and accountability. Here's my weight
+          journey, automatically tracked and shared because data is beautiful –
+          and because I can.
+        </p>
+      </Prose>
       <Suspense fallback={<WeightStatsSkeleton />}>
         <WeightStats />
       </Suspense>
-    </section>
+    </Page>
   );
 }
 
@@ -45,7 +47,7 @@ async function WeightStats() {
 
   return (
     <>
-      <div className="grid grid-cols-3 gap-4 sm:gap-8 mb-8">
+      <div className="grid grid-cols-3 gap-4 sm:gap-8">
         <div>
           <h2 className="text-sm uppercase text-neutral-500 dark:text-neutral-400 mb-1">
             Weight
@@ -72,24 +74,26 @@ async function WeightStats() {
         </div>
       </div>
 
-      <div className="bg-white dark:bg-neutral-900 mb-4">
-        <WeightChart weights={weights} />
-      </div>
+      <div className="space-y-heading">
+        <div className="bg-white dark:bg-neutral-900">
+          <WeightChart weights={weights} />
+        </div>
 
-      <p className="text-sm text-neutral-500 dark:text-neutral-400">
-        Last updated:{" "}
-        {new Date(
-          latest.timestamp
-            .replace("Date: ", "")
-            .replace(" at ", " ")
-            .replace("AM", " AM")
-            .replace("PM", " PM"),
-        ).toLocaleDateString("en-US", {
-          month: "long",
-          day: "numeric",
-          year: "numeric",
-        })}
-      </p>
+        <p className="text-sm text-neutral-500 dark:text-neutral-400">
+          Last updated:{" "}
+          {new Date(
+            latest.timestamp
+              .replace("Date: ", "")
+              .replace(" at ", " ")
+              .replace("AM", " AM")
+              .replace("PM", " PM"),
+          ).toLocaleDateString("en-US", {
+            month: "long",
+            day: "numeric",
+            year: "numeric",
+          })}
+        </p>
+      </div>
     </>
   );
 }
@@ -97,7 +101,7 @@ async function WeightStats() {
 function WeightStatsSkeleton() {
   return (
     <>
-      <div className="grid grid-cols-3 gap-4 sm:gap-8 mb-8">
+      <div className="grid grid-cols-3 gap-4 sm:gap-8">
         {["Weight", "BMI", "Body Fat"].map((label) => (
           <div key={label}>
             <h2 className="text-sm uppercase text-neutral-500 dark:text-neutral-400 mb-1">
@@ -109,12 +113,14 @@ function WeightStatsSkeleton() {
           </div>
         ))}
       </div>
-      <div className="t-skel-skeleton is-pulsing mb-4">
-        <div className="w-full h-[400px] rounded bg-neutral-100 dark:bg-neutral-900" />
+      <div className="space-y-heading">
+        <div className="t-skel-skeleton is-pulsing">
+          <div className="w-full h-[400px] rounded bg-neutral-100 dark:bg-neutral-900" />
+        </div>
+        <p className="text-sm">
+          <Skeleton className="h-4 w-48" />
+        </p>
       </div>
-      <p className="text-sm">
-        <Skeleton className="h-4 w-48" />
-      </p>
     </>
   );
 }

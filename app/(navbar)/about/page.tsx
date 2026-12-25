@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import EntityLink from "components/entity-link";
+import Page, { Prose } from "components/page";
 import PrefetchLink from "components/prefetch-link";
 
 export const metadata: Metadata = {
@@ -10,9 +11,8 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <section>
-      <h1 className="text-2xl font-medium tracking-[-0.025em]">About Me</h1>
-      <div className="prose prose-neutral dark:prose-invert text-neutral-800 dark:text-neutral-200">
+    <Page title="About Me">
+      <Prose>
         <p>
           I started programming when I was 14, running my own Minecraft server
           with a small team, website, web shop, and creative maps. I developed
@@ -81,11 +81,11 @@ export default function AboutPage() {
           , Europe’s diagnostics infrastructure. Companies can offer lab tests
           in any town, through one API.
         </p>
-        <p className="mb-8">
+        <p>
           Feel free to follow or{" "}
           <PrefetchLink href="/links">connect with me</PrefetchLink>!
         </p>
-      </div>
-    </section>
+      </Prose>
+    </Page>
   );
 }

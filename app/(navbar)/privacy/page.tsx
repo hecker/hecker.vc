@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Page, { Prose } from "components/page";
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -7,9 +8,8 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <section>
-      <h1 className="text-2xl font-medium tracking-[-0.025em]">Privacy</h1>
-      <div className="prose prose-neutral dark:prose-invert text-neutral-800 dark:text-neutral-200">
+    <Page title="Privacy">
+      <Prose>
         <p>This is my personal site. It collects as little as it can.</p>
         <h3>Analytics</h3>
         <p>
@@ -29,7 +29,7 @@ export default function PrivacyPage() {
           To see or delete what I hold about you, write to{" "}
           <a href="mailto:jan@hecker.vc">jan@hecker.vc</a>.
         </p>
-      </div>
-    </section>
+      </Prose>
+    </Page>
   );
 }
