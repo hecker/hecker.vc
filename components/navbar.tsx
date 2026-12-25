@@ -8,6 +8,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 const navItems = [
   { path: "/", name: "Home" },
   { path: "/about", name: "About" },
+  { path: "/blog", name: "Blog" },
   { path: "/kit", name: "Kit" },
   { path: "/links", name: "Links" },
 ];
@@ -21,7 +22,9 @@ export default function Navbar() {
   // `from` ties the guess to the page it was made on: once the pathname
   // changes (or the navigation is abandoned elsewhere) it no longer applies.
   const [pending, setPending] = useState<{ path: string; from: string }>();
-  const active = pending && pending.from === pathname ? pending.path : pathname;
+  // Blog posts count as part of /blog.
+  const current = pathname.startsWith("/blog/") ? "/blog" : pathname;
+  const active = pending && pending.from === pathname ? pending.path : current;
 
   const listRef = useRef<HTMLDivElement>(null);
   const [pill, setPill] = useState<Pill | null>(null);
@@ -78,10 +81,16 @@ export default function Navbar() {
                 <Link
                   key={path}
                   href={path}
-                  // Four small static routes: prefetch them fully up front
+                  // Small static routes: prefetch them fully up front
                   // so every click renders from the client cache.
                   prefetch={true}
-                  aria-current={path === pathname ? "page" : undefined}
+                  aria-current={
+                    path === pathname
+                      ? "page"
+                      : path === current
+                        ? "true"
+                        : undefined
+                  }
                   onPointerDown={(e) => {
                     if (e.button === 0 && !e.metaKey && !e.ctrlKey) {
                       setPending({ path, from: pathname });
