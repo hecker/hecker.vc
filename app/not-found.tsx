@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { PageTitle } from "components/page";
 import PrefetchLink from "components/prefetch-link";
 import { ArrowIcon } from "components/icons";
 import React, { useEffect, useState } from "react";
@@ -119,8 +120,8 @@ const NotFoundPage: React.FC = () => {
 
   return (
     <section className="flex flex-col items-center justify-center text-center">
-      <h1 className="text-2xl font-medium tracking-[-0.025em] mb-2">404</h1>
-      <p className="my-5 max-w-[500px] text-neutral-800 dark:text-neutral-200 mb-4">
+      <PageTitle>404</PageTitle>
+      <p className="mb-para max-w-[500px] leading-body text-neutral-800 dark:text-neutral-200">
         {errorMessage}
       </p>
       <PrefetchLink

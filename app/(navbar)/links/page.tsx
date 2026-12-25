@@ -18,6 +18,7 @@ import {
   CatanIcon,
 } from "components/icons";
 import Link from "next/link";
+import Page, { Prose } from "components/page";
 
 function SocialLink({
   href,
@@ -35,7 +36,7 @@ function SocialLink({
       rel="noopener noreferrer"
       target="_blank"
       href={href}
-      className="flex w-full border border-neutral-200 dark:border-neutral-800 rounded-lg p-4 no-underline items-center text-neutral-800 dark:text-neutral-200 hover:dark:bg-neutral-900 hover:bg-neutral-100 transition-all justify-between"
+      className="flex w-full border border-neutral-200 dark:border-neutral-800 rounded-lg p-4 leading-6 no-underline items-center text-neutral-800 dark:text-neutral-200 hover:dark:bg-neutral-900 hover:bg-neutral-100 transition-all justify-between"
     >
       <div className="flex items-center">
         {icon}
@@ -58,115 +59,119 @@ export const metadata: Metadata = {
 
 export default function LinksPage() {
   return (
-    <section>
-      <h1 className="text-2xl font-medium tracking-[-0.025em] mb-4">Links</h1>
-      <div className="grid gap-2 grid-cols-1 md:grid-cols-3">
-        <SocialLink
-          href="https://x.com/janheckercom"
-          icon={<XIcon />}
-          title="X"
-          active={true}
-        />
-        <SocialLink
-          href="https://open.spotify.com/user/eja8fqoy7qpqdm4bk7e5nt8o3?si=43929b476d604ad4"
-          icon={<SpotifyIcon />}
-          title="Spotify"
-          active={true}
-        />
-        <SocialLink
-          href="https://github.com/hecker"
-          icon={<GitHubIcon />}
-          title="GitHub"
-          active={true}
-        />
-        <SocialLink
-          href="https://www.linkedin.com/in/janhecker/"
-          icon={<LinkedInIcon />}
-          title="LinkedIn"
-          active={true}
-        />
-        <SocialLink
-          href="https://colonist.io/profile/janhecker"
-          icon={<CatanIcon />}
-          title="Colonist"
-          active={true}
-        />
-        <SocialLink
-          href="https://www.instagram.com/hecker.vc/"
-          icon={<InstagramIcon />}
-          title="Instagram"
-          active={false}
-        />
-        <SocialLink
-          href="https://www.youtube.com/@janheckercom"
-          icon={<YouTubeIcon />}
-          title="YouTube"
-          active={false}
-        />
-        <SocialLink
-          href="https://applink.opal.so/invite-friend?rc=9QDSV&rNme=janhecker&rId=3ebSfmeMiuh5pTwMP25FDD8OeOD3"
-          icon={<OpalIcon />}
-          title="Opal"
-          active={false}
-        />
-        <SocialLink
-          href="https://link.clashroyale.com/invite/friend/de?tag=2YJCG20LL&token=8myh8tjx&platform=iOS"
-          icon={<ClashRoyaleIcon />}
-          title="Clash Royale"
-          active={false}
-        />
-        <SocialLink
-          href="https://www.strava.com/athletes/janhecker"
-          icon={<StravaIcon />}
-          title="Strava"
-          active={false}
-        />
-        <SocialLink
-          href="https://shared.jodel.com/3rxqoI9ixzb"
-          icon={<JodelIcon />}
-          title="Jodel"
-          active={false}
-        />
-        <SocialLink
-          href="https://www.twitch.tv/hecker"
-          icon={<TwitchIcon />}
-          title="Twitch"
-          active={false}
-        />
-        <SocialLink
-          href="https://www.reddit.com/user/hecker"
-          icon={<RedditIcon />}
-          title="Reddit"
-          active={false}
-        />
-        <SocialLink
-          href="https://revolut.me/janhecker"
-          icon={<RevolutIcon />}
-          title="Revolut"
-          active={false}
-        />
-        <SocialLink
-          href="https://www.duolingo.com/profile/hecker.vc?via=share_profile_qr"
-          icon={<DuolingoIcon />}
-          title="Duolingo"
-          active={false}
-        />
-      </div>
-      <div className="prose prose-neutral dark:prose-invert text-neutral-800 dark:text-neutral-200">
-        <p>
-          <span className="inline-flex items-center">
-            <span className="relative flex h-3 w-3">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+    <Page title="Links">
+      <div className="space-y-para">
+        <div className="grid gap-row grid-cols-1 md:grid-cols-3">
+          <SocialLink
+            href="https://x.com/janheckercom"
+            icon={<XIcon />}
+            title="X"
+            active={true}
+          />
+          <SocialLink
+            href="https://open.spotify.com/user/eja8fqoy7qpqdm4bk7e5nt8o3?si=43929b476d604ad4"
+            icon={<SpotifyIcon />}
+            title="Spotify"
+            active={true}
+          />
+          <SocialLink
+            href="https://github.com/hecker"
+            icon={<GitHubIcon />}
+            title="GitHub"
+            active={true}
+          />
+          <SocialLink
+            href="https://www.linkedin.com/in/janhecker/"
+            icon={<LinkedInIcon />}
+            title="LinkedIn"
+            active={true}
+          />
+          <SocialLink
+            href="https://colonist.io/profile/janhecker"
+            icon={<CatanIcon />}
+            title="Colonist"
+            active={true}
+          />
+          <SocialLink
+            href="https://www.instagram.com/hecker.vc/"
+            icon={<InstagramIcon />}
+            title="Instagram"
+            active={false}
+          />
+          <SocialLink
+            href="https://www.youtube.com/@janheckercom"
+            icon={<YouTubeIcon />}
+            title="YouTube"
+            active={false}
+          />
+          <SocialLink
+            href="https://applink.opal.so/invite-friend?rc=9QDSV&rNme=janhecker&rId=3ebSfmeMiuh5pTwMP25FDD8OeOD3"
+            icon={<OpalIcon />}
+            title="Opal"
+            active={false}
+          />
+          <SocialLink
+            href="https://link.clashroyale.com/invite/friend/de?tag=2YJCG20LL&token=8myh8tjx&platform=iOS"
+            icon={<ClashRoyaleIcon />}
+            title="Clash Royale"
+            active={false}
+          />
+          <SocialLink
+            href="https://www.strava.com/athletes/janhecker"
+            icon={<StravaIcon />}
+            title="Strava"
+            active={false}
+          />
+          <SocialLink
+            href="https://shared.jodel.com/3rxqoI9ixzb"
+            icon={<JodelIcon />}
+            title="Jodel"
+            active={false}
+          />
+          <SocialLink
+            href="https://www.twitch.tv/hecker"
+            icon={<TwitchIcon />}
+            title="Twitch"
+            active={false}
+          />
+          <SocialLink
+            href="https://www.reddit.com/user/hecker"
+            icon={<RedditIcon />}
+            title="Reddit"
+            active={false}
+          />
+          <SocialLink
+            href="https://revolut.me/janhecker"
+            icon={<RevolutIcon />}
+            title="Revolut"
+            active={false}
+          />
+          <SocialLink
+            href="https://www.duolingo.com/profile/hecker.vc?via=share_profile_qr"
+            icon={<DuolingoIcon />}
+            title="Duolingo"
+            active={false}
+          />
+        </div>
+        <Prose>
+          <p>
+            <span className="inline-flex items-center">
+              <span className="relative flex h-3 w-3">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+              </span>
             </span>
-          </span>
-          &nbsp;&nbsp;shows I'm active and available. Icons by{" "}
-          <Link className="font-normal no-underline" href="https://icons8.com/">
-            Icons8
-          </Link>
-          .
-        </p>
+            &nbsp;&nbsp;shows I'm active and available. Icons by{" "}
+            <Link
+              className="font-normal no-underline"
+              href="https://icons8.com/"
+            >
+              Icons8
+            </Link>
+            .
+          </p>
+        </Prose>
       </div>
-    </section>
+    </Page>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import EntityLink from "components/entity-link";
+import Page, { Prose } from "components/page";
 
 export const metadata: Metadata = {
   title: "Kit",
@@ -222,11 +223,8 @@ function KitList({ title, items }: { title: string; items: Item[] }) {
 
 export default function KitPage() {
   return (
-    <section>
-      <h1 className="text-2xl font-medium tracking-[-0.025em]">
-        Tech &amp; Tools Kit
-      </h1>
-      <div className="prose prose-neutral dark:prose-invert text-neutral-800 dark:text-neutral-200">
+    <Page title="Tech &amp; Tools Kit">
+      <Prose>
         <p>
           The hardware and tools I use every day. Some links are referral links
           that support me at no extra cost to you.
@@ -234,7 +232,7 @@ export default function KitPage() {
         <KitList title="Hardware" items={hardware} />
         <KitList title="Building" items={building} />
         <KitList title="Life" items={life} />
-      </div>
-    </section>
+      </Prose>
+    </Page>
   );
 }

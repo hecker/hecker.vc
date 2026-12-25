@@ -3,6 +3,7 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { ArrowIcon } from "components/icons";
 import EntityLink from "components/entity-link";
+import Page, { Prose } from "components/page";
 
 export const metadata: Metadata = {
   title: "Notion",
@@ -11,11 +12,8 @@ export const metadata: Metadata = {
 
 export default function NotionPage() {
   return (
-    <section>
-      <h1 className="cursor-notion text-2xl font-medium tracking-[-0.025em]">
-        My Notion Services
-      </h1>
-      <div className="prose prose-neutral dark:prose-invert text-neutral-800 dark:text-neutral-200">
+    <Page title="My Notion Services" titleClassName="cursor-notion">
+      <Prose>
         <p>
           I am offering a variety of Notion services. I am using Notion for over
           3 years, built my own startup using Notion, published a few{" "}
@@ -27,8 +25,8 @@ export default function NotionPage() {
             templates
           </EntityLink>
           , deployed the{" "}
-          <EntityLink logo="/logos/vamos.png">vamos! website</EntityLink>{" "}
-          out of a Notion page and hold the{" "}
+          <EntityLink logo="/logos/vamos.png">vamos! website</EntityLink> out of
+          a Notion page and hold the{" "}
           <Link
             href="https://www.credly.com/badges/60c570b9-3b2e-4325-8dbe-b549a811f770/public_url"
             style={{ fontWeight: "normal" }}
@@ -43,9 +41,9 @@ export default function NotionPage() {
           <li>Custom templates, processes and structures for your team</li>
           <li>Set up your Notion workspace with permissions &amp; co</li>
         </ul>
-      </div>
+      </Prose>
       <div className="flex items-center md:items-center flex-row md:flex-row">
-        <div className="md:mt-0 mr-0 md:mr-6 space-y-2 text-neutral-500 dark:text-neutral-400">
+        <div className="md:mt-0 mr-0 md:mr-6 space-y-row text-neutral-500 dark:text-neutral-400">
           <Link
             className="flex items-center hover:text-neutral-700 dark:hover:text-neutral-200 transition-all"
             rel="noopener noreferrer"
@@ -53,7 +51,7 @@ export default function NotionPage() {
             href="https://www.linkedin.com/in/janhecker/"
           >
             <ArrowIcon />
-            <p className="h-7">Connect with me on LinkedIn</p>
+            <p>Connect with me on LinkedIn</p>
           </Link>
           <Link
             className="flex items-center hover:text-neutral-700 dark:hover:text-neutral-200 transition-all"
@@ -62,7 +60,7 @@ export default function NotionPage() {
             href="mailto:jan@hecker.vc?subject=Notion%20Services&body=Hi%20Jan%2C%0A%0AI%20came%20across%20your%20website%20and%20saw%20that%20you%20offer%20services%20and%20consulting%20in%20Notion.%0A%0AHere's%20what%20I'm%20interested%20in%3A%0A%0ABest%20regards"
           >
             <ArrowIcon />
-            <p className="h-7">Write me an email</p>
+            <p>Write me an email</p>
           </Link>
         </div>
         <Image
@@ -74,6 +72,6 @@ export default function NotionPage() {
           draggable={false}
         />
       </div>
-    </section>
+    </Page>
   );
 }
