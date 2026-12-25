@@ -70,7 +70,7 @@ function SideView({
 export default function CheapIsNotInexpensivePage() {
   return (
     <PostArticle post={post}>
-      <p>This is my first blog post. And it’s about two plastic boxes haha.</p>
+      <p>This is my first blog post, and it’s about two plastic boxes.</p>
       <p>
         Left: a muesli cup from <Source href={LUNCH_POT}>Mepal</Source> (with
         the <Source href={MYMUESLI}>mymuesli</Source> logo on it). Right:{" "}
@@ -87,7 +87,7 @@ export default function CheapIsNotInexpensivePage() {
       </PostFigure>
       <p>
         Now take the top of the left one off and put it down. It can’t stand
-        properly because it’s rounded. Why?? You do this every single time you
+        properly because it’s rounded. Why? You do this every single time you
         eat your muesli!
       </p>
       <p>
@@ -164,10 +164,10 @@ export default function CheapIsNotInexpensivePage() {
         The box comes in{" "}
         <Source href="https://patents.google.com/patent/USD276400S/en">
           five heights
-        </Source>{" "}
-        and they all have the same top. Plus a window at the end, so you see
-        what’s inside. Somebody really thought about your kitchen cupboard
-        there.
+        </Source>
+        , and they all have the same top. There’s also a window at the end, so
+        you can see what’s inside. Somebody really thought about your kitchen
+        cupboard there.
       </p>
       <PostFigure className="max-w-[560px]">
         <PostImage
@@ -199,7 +199,7 @@ export default function CheapIsNotInexpensivePage() {
           <Source href="https://www.deepsnieuws.nl/diepenheimer-johan-weernink-ridder-in-de-orde-van-oranje-nassau/">
             designed 504 products there
           </Source>
-          . So not some random guy!
+          . So he’s not some random guy!
         </p>
         <p>
           And there are good ideas in it. Muesli and yoghurt stay separate, both
@@ -212,19 +212,21 @@ export default function CheapIsNotInexpensivePage() {
         But then the top is round. It even won an{" "}
         <Source href="https://ifdesign.com/en/winner-ranking/project/mepal-lunchpot/235359">
           iF Design Award
-        </Source>{" "}
-        and I don’t get why. Did nobody put the lid down once??
+        </Source>
+        , and I don’t get why. Did nobody ever put the lid down?
       </p>
       <h2>Günstig vs. billig</h2>
       <p>
-        In German we have two words for cheap. <em>Günstig</em> = doesn’t cost
-        much. <em>Billig</em> = doesn’t cost much and you notice it.
+        In German we have two words for cheap. <em>Günstig</em> means it doesn’t
+        cost much. <em>Billig</em> means it doesn’t cost much, and you notice
+        it.
       </p>
       <p>
-        Not sure if either of these is really günstig tbh. The cup is{" "}
-        <Source href={MYMUESLI}>about €17</Source>, a new Tupperware box like
-        mine <Source href={MODULAR_MATE}>about €20</Source>. For plastic! But
-        it’s about the principle. Only the left one feels billig to me.
+        I’m not sure either of these is really günstig. The cup is{" "}
+        <Source href={MYMUESLI}>about €17</Source>, and a new Tupperware box
+        like mine is <Source href={MODULAR_MATE}>about €20</Source>. For
+        plastic! But it’s about the principle: only the left one feels billig to
+        me.
       </p>
       <p>
         And not everything has to be super high quality. It’s a plastic box. But
@@ -234,12 +236,12 @@ export default function CheapIsNotInexpensivePage() {
       </p>
       <p>
         For me that’s the German quality thing. Well, Mepal is Dutch, Tupperware
-        is American and Bob is Belgian. So much for that :D But you know what I
+        is American and Bob is Belgian. So much for that. But you know what I
         mean. And I feel like it’s gone in so many products.
       </p>
       <p>
-        Props to my dad here, he’s the one who drilled <em>Qualität</em> into
-        me. Guess it worked, I’m writing about lids now lol
+        Props to my dad here: he’s the one who drilled <em>Qualität</em> into
+        me. I guess it worked, because now I’m writing about lids.
       </p>
       <p>
         So, product designers: please spend more time with your own stuff. Take
