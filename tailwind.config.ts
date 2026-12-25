@@ -36,9 +36,14 @@ export default {
               marginTop: "var(--spacing-row)",
               marginBottom: "var(--spacing-row)",
             },
-            h2: heading,
+            // Same size as h3: at the plugin's 1.5em it matches the page title.
+            h2: { ...heading, fontSize: "1.25em", lineHeight: "1.6" },
             h3: heading,
             h4: heading,
+            figure: {
+              marginTop: "var(--spacing-section)",
+              marginBottom: "var(--spacing-section)",
+            },
           },
         },
       },
