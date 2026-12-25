@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Page, { Prose } from "components/page";
 import PrefetchLink from "components/prefetch-link";
 import { PostDate } from "components/post";
 import { posts } from "lib/posts";
@@ -11,9 +12,8 @@ export const metadata: Metadata = {
 
 export default function BlogPage() {
   return (
-    <section>
-      <h1 className="text-2xl font-medium tracking-[-0.025em]">Blog</h1>
-      <div className="prose prose-neutral dark:prose-invert text-neutral-800 dark:text-neutral-200">
+    <Page title="Blog">
+      <Prose>
         <ul className="list-none pl-0">
           {posts.map(({ slug, title, date }) => (
             <li
@@ -25,7 +25,7 @@ export default function BlogPage() {
             </li>
           ))}
         </ul>
-      </div>
-    </section>
+      </Prose>
+    </Page>
   );
 }

@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import Image, { type StaticImageData } from "next/image";
 import type { ReactNode } from "react";
+import Page, { Prose } from "components/page";
 import type { Post } from "lib/posts";
 
 export function PostDate({
@@ -34,11 +35,12 @@ export function PostArticle({
 }) {
   return (
     <article>
-      <h1 className="text-2xl font-medium tracking-[-0.025em]">{post.title}</h1>
-      <PostDate date={post.date} className="mt-2 block text-sm" />
-      <div className="prose prose-neutral dark:prose-invert text-neutral-800 dark:text-neutral-200">
-        {children}
-      </div>
+      <Page title={post.title}>
+        <div className="space-y-para">
+          <PostDate date={post.date} className="block text-sm" />
+          <Prose>{children}</Prose>
+        </div>
+      </Page>
     </article>
   );
 }
