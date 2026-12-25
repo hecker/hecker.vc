@@ -14,7 +14,8 @@ export const posts = [
   {
     slug: "cheap-is-not-inexpensive",
     title: "Cheap is not the same as inexpensive",
-    description: "Two plastic boxes on my table.",
+    description:
+      "My first blog post, about two plastic boxes and why only one of them feels billig.",
     date: "2026-12-25",
   },
 ] as const satisfies readonly Post[];

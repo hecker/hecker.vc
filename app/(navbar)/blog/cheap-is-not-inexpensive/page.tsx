@@ -70,7 +70,7 @@ function SideView({
 export default function CheapIsNotInexpensivePage() {
   return (
     <PostArticle post={post}>
-      <p>Two plastic boxes on my table.</p>
+      <p>This is my first blog post. And it’s about two plastic boxes haha.</p>
       <p>
         Left: a muesli cup from <Source href={LUNCH_POT}>Mepal</Source> (with
         the <Source href={MYMUESLI}>mymuesli</Source> logo on it). Right:{" "}
@@ -87,7 +87,7 @@ export default function CheapIsNotInexpensivePage() {
       </PostFigure>
       <p>
         Now take the top of the left one off and put it down. It can’t stand
-        properly, because it’s rounded. Why?? You do this every single time you
+        properly because it’s rounded. Why?? You do this every single time you
         eat your muesli!
       </p>
       <p>
@@ -199,10 +199,6 @@ export default function CheapIsNotInexpensivePage() {
           <Source href="https://www.deepsnieuws.nl/diepenheimer-johan-weernink-ridder-in-de-orde-van-oranje-nassau/">
             designed 504 products there
           </Source>
-          . The cup even won an{" "}
-          <Source href="https://ifdesign.com/en/winner-ranking/project/mepal-lunchpot/235359">
-            iF Design Award
-          </Source>
           . So not some random guy!
         </p>
         <p>
@@ -213,9 +209,11 @@ export default function CheapIsNotInexpensivePage() {
         </p>
       </PostAside>
       <p>
-        But then the top is round. How do you think about all of this and then
-        miss that? And I honestly don’t get why this one gets the award. Did
-        nobody on the jury put the lid down?
+        But then the top is round. It even won an{" "}
+        <Source href="https://ifdesign.com/en/winner-ranking/project/mepal-lunchpot/235359">
+          iF Design Award
+        </Source>{" "}
+        and I don’t get why. Did nobody put the lid down once??
       </p>
       <h2>Günstig vs. billig</h2>
       <p>
@@ -223,26 +221,25 @@ export default function CheapIsNotInexpensivePage() {
         much. <em>Billig</em> = doesn’t cost much and you notice it.
       </p>
       <p>
-        Funny thing is, it’s not even about the price here. The cup is{" "}
+        Not sure if either of these is really günstig tbh. The cup is{" "}
         <Source href={MYMUESLI}>about €17</Source>, a new Tupperware box like
-        mine <Source href={MODULAR_MATE}>about €20</Source>. Not nothing for a
-        plastic box! But only the left one feels billig (for me). It’s about the
-        principle.
+        mine <Source href={MODULAR_MATE}>about €20</Source>. For plastic! But
+        it’s about the principle. Only the left one feels billig to me.
       </p>
       <p>
-        And I don’t mean everything has to be super high quality. It’s a plastic
-        box! But if a product should last 40 years, somebody has to sit down and
-        really use it first. Where do I put the lid? How do I pour? Does it fit
-        in the cupboard?
+        And not everything has to be super high quality. It’s a plastic box. But
+        if something should last 40 years, somebody has to sit down and really
+        use it first. Where do I put the lid? How do I pour? Does it fit in the
+        cupboard?
       </p>
       <p>
         For me that’s the German quality thing. Well, Mepal is Dutch, Tupperware
-        is American and Bob is Belgian. So much for that. :-) But you know what
-        I mean. And I feel like it’s gone in so many products.
+        is American and Bob is Belgian. So much for that :D But you know what I
+        mean. And I feel like it’s gone in so many products.
       </p>
       <p>
-        Props to my dad here, by the way. He drilled the word <em>Qualität</em>{" "}
-        into me. Apparently it worked, I’m writing a blog post about lids.
+        Props to my dad here, he’s the one who drilled <em>Qualität</em> into
+        me. Guess it worked, I’m writing about lids now lol
       </p>
       <p>
         So, product designers: please spend more time with your own stuff. Take
