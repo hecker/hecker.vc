@@ -1,6 +1,18 @@
 @import "tailwindcss";
 @config "../tailwind.config.ts";
 
+/* The spacing scale, the only source for vertical distances. Steps of 4px
+   that grow by about 1.6 (2, 3, 5, 8 units), so each level of grouping is
+   clearly looser than the one inside it. Usable as utilities: mb-para,
+   space-y-section, gap-row. The .prose styles use the same variables. */
+@theme static {
+  --spacing-row: 0.5rem; /* 8px: between list rows */
+  --spacing-heading: 0.75rem; /* 12px: section heading to its content */
+  --spacing-para: 1.25rem; /* 20px: title to content, between paragraphs */
+  --spacing-section: 2rem; /* 32px: nav to title, before a section */
+  --leading-body: 1.75; /* 28px at 16px */
+}
+
 ::selection {
   background-color: #d97757;
   color: #fefefe;
@@ -22,10 +34,6 @@
   }
 }
 
-html {
-  min-width: 360px;
-}
-
 /* Hide scrollbars everywhere; content stays scrollable. */
 * {
   scrollbar-width: none; /* Firefox, Chrome 121+, Safari 18.2+ */
@@ -43,12 +51,6 @@ html {
 .prose img {
   /* Don't apply styles to next/image */
   @apply m-0;
-}
-
-.prose > :first-child:not(h3) {
-  /* Override removing top margin, causing layout shift */
-  margin-top: 1.25em !important;
-  margin-bottom: 1.25em !important;
 }
 
 /* Zeeg can't theme its form inputs, so real dark params always clash.
