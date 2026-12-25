@@ -186,7 +186,7 @@ export default function CheapIsNotInexpensivePage() {
             alt="Mepal cup seen from above, drawing from the 2016 patent"
             sizes="130px"
             drawing
-            className="w-[130px]"
+            className="w-[130px] sm:w-[110px]"
           />
         }
       >
