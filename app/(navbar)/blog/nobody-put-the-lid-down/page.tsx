@@ -221,13 +221,13 @@ export default function ArticlePage() {
       </p>
       <p>
         So it wasn’t a lack of talent. And I doubt that a flat top costs more
-        than a rounded one. Somebody just had to put it down once.
+        than a rounded one. Somebody should have put it down once.
       </p>
       <h2>Good enough for the rich</h2>
       <p>
-        Funny thing is, one of the people who helped start iF was Wilhelm
-        Wagenfeld, who came from the Bauhaus. He said that good household
-        products should always be{" "}
+        Funny thing is, one of the people who helped start iF, the organisation
+        behind that award, was Wilhelm Wagenfeld. He came from the Bauhaus and
+        said that good household products should always be{" "}
         <Source href="https://ifdesign.com/en/if-magazine/industrial-design-pioneer-wilhelm-wagenfeld-and-if">
           “cheap enough for the worker and good enough for the rich”
         </Source>
