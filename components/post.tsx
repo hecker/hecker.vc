@@ -36,9 +36,7 @@ export function PostArticle({
   return (
     <article>
       {/* Not <Page>: the date sits closer to the title than content does. */}
-      <PageTitle className="mb-row!">
-        <span lang={post.titleLang}>{post.title}</span>
-      </PageTitle>
+      <PageTitle className="mb-row!">{post.title}</PageTitle>
       <PostDate date={post.date} className="block text-sm" />
       <div className="mt-section leading-body text-pretty [&_h2]:mt-chapter">
         <Prose>{children}</Prose>

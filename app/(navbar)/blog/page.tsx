@@ -15,14 +15,12 @@ export default function BlogPage() {
     <Page title="Blog">
       <Prose>
         <ul className="list-none pl-0">
-          {posts.map(({ slug, title, titleLang, date }) => (
+          {posts.map(({ slug, title, date }) => (
             <li
               key={slug}
               className="flex flex-col pl-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
             >
-              <PrefetchLink href={`/blog/${slug}`} lang={titleLang}>
-                {title}
-              </PrefetchLink>
+              <PrefetchLink href={`/blog/${slug}`}>{title}</PrefetchLink>
               <PostDate date={date} className="shrink-0 text-sm" />
             </li>
           ))}

@@ -13,7 +13,7 @@ import mepalSide from "./mepal-side.png";
 import tupperwareLid from "./tupperware-lid.png";
 import tupperwareSide from "./tupperware-side.png";
 
-const post = getPost("guenstig-is-not-billig");
+const post = getPost("nobody-put-the-lid-down");
 
 export const metadata = postMetadata(post);
 
@@ -88,7 +88,7 @@ function SideView({
   );
 }
 
-export default function GuenstigIsNotBilligPage() {
+export default function ArticlePage() {
   return (
     <PostArticle post={post}>
       <p>This is my first blog post, and it’s about two plastic boxes.</p>

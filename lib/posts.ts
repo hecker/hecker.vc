@@ -3,8 +3,6 @@ import type { Metadata } from "next";
 export type Post = {
   slug: string;
   title: string;
-  /* Set when the title is not in English, for screen readers. */
-  titleLang?: string;
   description: string;
   /* ISO date, YYYY-MM-DD */
   date: string;
@@ -14,9 +12,8 @@ export type Post = {
    app/(navbar)/blog/<slug>/page.tsx and an opengraph-image.jpg next to it. */
 export const posts = [
   {
-    slug: "guenstig-is-not-billig",
-    title: "Günstig ≠ billig",
-    titleLang: "de",
+    slug: "nobody-put-the-lid-down",
+    title: "Nobody put the lid down",
     description:
       "Two plastic boxes, one rounded lid, and why good quality doesn’t have to be premium.",
     date: "2026-12-25",
