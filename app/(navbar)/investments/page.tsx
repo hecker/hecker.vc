@@ -31,19 +31,26 @@ async function Gate() {
   const reader = await currentReader();
   if (!reader) return <SignIn />;
 
-  const portfolio = await getPortfolio();
-
+  // The title shows at once; only the list waits for the sheet.
   return (
     <Page title="Investments">
       <LogView />
       <Prose>
         <p>Companies I back as an angel, and funds I&rsquo;m an LP in.</p>
-        {[...portfolio].map(([title, items]) => (
-          <List key={title} title={title} items={items} />
-        ))}
+        <Suspense>
+          <Portfolio />
+        </Suspense>
       </Prose>
     </Page>
   );
+}
+
+/* Render only for a signed-in reader (see Gate). */
+async function Portfolio() {
+  const portfolio = await getPortfolio();
+  return [...portfolio].map(([title, items]) => (
+    <List key={title} title={title} items={items} />
+  ));
 }
 
 function SignIn() {

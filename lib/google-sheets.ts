@@ -1,0 +1,84 @@
+/* A minimal Google Sheets client. The googleapis package takes hundreds of
+   milliseconds to load on a cold start and swaps the key for an access token
+   before the first call. Google also accepts a JWT signed with the service
+   account's own key (https://google.aip.dev/auth/4111), so one request is
+   enough. Server only. */
+
+import { createSign } from "node:crypto";
+
+const API = "https://sheets.googleapis.com/v4/spreadsheets";
+const SCOPE = "https://www.googleapis.com/auth/spreadsheets";
+
+export function getCredentialsFromEnv(): string {
+  const credentialsEnvVar = process.env.GOOGLE_SERVICE_ACCOUNT_CREDENTIALS;
+
+  if (!credentialsEnvVar) {
+    throw new Error(
+      "Service account credentials not found in environment variables.",
+    );
+  }
+
+  let credentialsJson = credentialsEnvVar;
+
+  if (credentialsJson.startsWith('"') && credentialsJson.endsWith('"')) {
+    credentialsJson = credentialsJson.substring(1, credentialsJson.length - 1);
+  }
+
+  // dotenv in Next 16 expands \n inside double-quoted values to real
+  // newlines, turning \\n into `\` + newline, which breaks JSON.parse.
+  credentialsJson = credentialsJson.replace(/\\\r?\n/g, "\\n");
+
+  return credentialsJson;
+}
+
+function bearer(scope: string) {
+  const { client_email, private_key } = JSON.parse(getCredentialsFromEnv());
+  const encode = (value: object) =>
+    Buffer.from(JSON.stringify(value)).toString("base64url");
+  const iat = Math.floor(Date.now() / 1000);
+  const unsigned = `${encode({ alg: "RS256", typ: "JWT" })}.${encode({
+    iss: client_email,
+    sub: client_email,
+    scope,
+    iat,
+    exp: iat + 3600,
+  })}`;
+  const signature = createSign("RSA-SHA256")
+    .update(unsigned)
+    .sign(private_key.replace(/\\n/g, "\n"), "base64url");
+  return `Bearer ${unsigned}.${signature}`;
+}
+
+async function request(url: string, scope: string, init?: RequestInit) {
+  const res = await fetch(url, {
+    ...init,
+    headers: { authorization: bearer(scope) },
+    // Never let Next store a response: the sheets hold private data.
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Google Sheets answered ${res.status}.`);
+  return res.json();
+}
+
+export async function readRows(
+  spreadsheetId: string,
+  range: string,
+): Promise<string[][]> {
+  const url = `${API}/${spreadsheetId}/values/${encodeURIComponent(range)}`;
+  const read = () => request(url, `${SCOPE}.readonly`);
+  // One retry, as Google now and then answers a read with a 5xx.
+  const data = await read().catch(read);
+  return data.values ?? [];
+}
+
+export async function appendRow(
+  spreadsheetId: string,
+  range: string,
+  row: string[],
+) {
+  const url = `${API}/${spreadsheetId}/values/${encodeURIComponent(range)}:append?valueInputOption=RAW`;
+  await request(url, SCOPE, {
+    method: "POST",
+    body: JSON.stringify({ values: [row] }),
+  });
+}

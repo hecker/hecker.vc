@@ -5,8 +5,7 @@
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import { google } from "googleapis";
-import { getCredentialsFromEnv } from "lib/weight-metrics";
+import { appendRow } from "lib/google-sheets";
 
 export const SESSION_COOKIE = "investments_session";
 export const STATE_COOKIE = "investments_oauth_state";
@@ -16,16 +15,6 @@ const SESSION_TTL = 60 * 60 * 24 * 365;
 // service account as editor. Tab "Log" holds the visits, tab "Investments"
 // the list (kept out of the public repo).
 export const SHEET_ID = "14DenqZXPU0nAnZHAOtyHbZY3oGpW9Sx2U54pA-METnI";
-
-export function sheets() {
-  const credentials = JSON.parse(getCredentialsFromEnv());
-  const auth = new google.auth.JWT({
-    email: credentials.client_email,
-    key: credentials.private_key.replace(/\\n/g, "\n"),
-    scopes: ["https://www.googleapis.com/auth/spreadsheets"],
-  });
-  return google.sheets({ version: "v4", auth });
-}
 
 export type Reader = { email: string; name: string };
 
@@ -69,14 +58,12 @@ export async function currentReader(): Promise<Reader | null> {
 /* A failed write must not hide the page, so it is only reported. */
 export async function logAccess(event: "login" | "view", reader: Reader) {
   try {
-    await sheets().spreadsheets.values.append({
-      spreadsheetId: SHEET_ID,
-      range: "Log!A:D",
-      valueInputOption: "RAW",
-      requestBody: {
-        values: [[new Date().toISOString(), event, reader.email, reader.name]],
-      },
-    });
+    await appendRow(SHEET_ID, "Log!A:D", [
+      new Date().toISOString(),
+      event,
+      reader.email,
+      reader.name,
+    ]);
   } catch (error) {
     console.error("Failed to log investments access:", error);
   }
