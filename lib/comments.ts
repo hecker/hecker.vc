@@ -1,7 +1,12 @@
-/* Blog comments storage: Google Sheets in production (using
-   BLOG_COMMENTS_SHEET_ID or sharing the existing hecker.vc sheet), and a
-   gitignored local JSON file in development so comments can be tested without
-   cloud credentials. Server only. */
+/* Blog comments storage:
+   - Production: Google Sheets ("Comments!A:G" on BLOG_COMMENTS_SHEET_ID or the
+     shared hecker.vc spreadsheet).
+   - Vercel Preview (when BLOG_COMMENTS_SHEET_ID is unset): /tmp JSON demo store
+     seeded with sample comments so previews are interactive without writing to
+     the production sheet.
+   - Local development: gitignored .next/cache/blog-comments.local.json seeded
+     with sample comments.
+   Server only. */
 
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -31,6 +36,7 @@ export const MAX_BODY_LENGTH = 1500;
 export const MIN_SUBMIT_MS = 2000;
 
 const SHEET_RANGE = "Comments!A:G";
+const PREVIEW_STORE_PATH = "/tmp/blog-comments.preview.json";
 const LOCAL_STORE_PATH = path.join(
   process.cwd(),
   ".next",
@@ -43,7 +49,7 @@ const RATE_MAX_COMMENTS = 4;
 
 type StorageBackend =
   | { kind: "sheets"; sheetId: string }
-  | { kind: "local" }
+  | { kind: "file"; filePath: string }
   | { kind: "disabled" };
 
 function storageBackend(): StorageBackend {
@@ -51,18 +57,26 @@ function storageBackend(): StorageBackend {
   if (explicitSheetId === "disabled") return { kind: "disabled" };
   if (explicitSheetId) return { kind: "sheets", sheetId: explicitSheetId };
 
-  // Keep local dev on the gitignored JSON store with seed comments when
-  // BLOG_COMMENTS_SHEET_ID is unset; never use seed data in production.
-  if (
-    process.env.NODE_ENV !== "production" ||
-    (process.env.BLOG_COMMENTS_DEMO === "1" &&
-      process.env.VERCEL_ENV !== "production")
-  ) {
-    return { kind: "local" };
+  // Production on Vercel always uses Google Sheets, never sample comments.
+  if (process.env.VERCEL_ENV === "production") {
+    return process.env.GOOGLE_SERVICE_ACCOUNT_CREDENTIALS?.trim()
+      ? { kind: "sheets", sheetId: HECKER_SHEET_ID }
+      : { kind: "disabled" };
   }
 
-  // Share the existing hecker.vc Google Sheet ("Comments" tab) when the
-  // service account credentials already used by /weight and /investments exist.
+  // Interactive demo store on Vercel Preview deployments.
+  if (process.env.VERCEL_ENV === "preview") {
+    return { kind: "file", filePath: PREVIEW_STORE_PATH };
+  }
+
+  // Local development (and local demo builds).
+  if (
+    process.env.NODE_ENV !== "production" ||
+    process.env.BLOG_COMMENTS_DEMO === "1"
+  ) {
+    return { kind: "file", filePath: LOCAL_STORE_PATH };
+  }
+
   if (process.env.GOOGLE_SERVICE_ACCOUNT_CREDENTIALS?.trim()) {
     return { kind: "sheets", sheetId: HECKER_SHEET_ID };
   }
@@ -112,44 +126,62 @@ const SEED_COMMENTS: StoredComment[] = [
   },
 ];
 
-async function readLocalStore(): Promise<StoredComment[]> {
+async function readFileStore(
+  filePath: string,
+  fallbackExtra: BlogComment[] = [],
+): Promise<StoredComment[]> {
   try {
-    const raw = await readFile(LOCAL_STORE_PATH, "utf8");
+    const raw = await readFile(filePath, "utf8");
     const parsed = JSON.parse(raw) as { comments?: StoredComment[] };
     if (Array.isArray(parsed.comments)) return parsed.comments;
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     if (code !== "ENOENT") {
-      console.error("Failed to read local comments store:", error);
+      console.error(`Failed to read comments file (${filePath}):`, error);
     }
   }
 
-  await mkdir(path.dirname(LOCAL_STORE_PATH), { recursive: true });
+  const byId = new Map<string, StoredComment>(
+    SEED_COMMENTS.map((c) => [c.id, c]),
+  );
+  for (const extra of fallbackExtra) {
+    if (!byId.has(extra.id)) {
+      byId.set(extra.id, { ...extra, status: "approved", ipHash: "cached" });
+    }
+  }
+  const seeded = [...byId.values()];
+
+  await mkdir(path.dirname(filePath), { recursive: true });
   await writeFile(
-    LOCAL_STORE_PATH,
-    JSON.stringify({ comments: SEED_COMMENTS }, null, 2),
+    filePath,
+    JSON.stringify({ comments: seeded }, null, 2),
     "utf8",
   );
-  return [...SEED_COMMENTS];
+  return seeded;
 }
 
-async function appendLocalStore(comment: StoredComment): Promise<void> {
-  const comments = await readLocalStore();
+async function appendFileStore(
+  filePath: string,
+  comment: StoredComment,
+): Promise<void> {
+  // On a cold serverless Preview instance where /tmp is empty, carry forward
+  // any approved comments already held in the shared Runtime Cache.
+  const cached =
+    filePath === PREVIEW_STORE_PATH
+      ? await getApprovedComments(comment.slug)
+      : [];
+  const comments = await readFileStore(filePath, cached);
   comments.push(comment);
-  await mkdir(path.dirname(LOCAL_STORE_PATH), { recursive: true });
-  await writeFile(
-    LOCAL_STORE_PATH,
-    JSON.stringify({ comments }, null, 2),
-    "utf8",
-  );
+  await mkdir(path.dirname(filePath), { recursive: true });
+  await writeFile(filePath, JSON.stringify({ comments }, null, 2), "utf8");
 }
 
 function parseSheetRows(rows: string[][]): StoredComment[] {
   const out: StoredComment[] = [];
   for (const row of rows) {
     const [id, slug, name, body, createdAt, status, ipHash = ""] = row;
-    if (!id || !slug || !name || !body || !createdAt) continue;
-    if (id === "id" && slug === "slug") continue;
+    if (!id || id === "id") continue;
+    if (!slug || !name || !body || !createdAt) continue;
     out.push({
       id,
       slug,
@@ -168,8 +200,7 @@ async function readSheetComments(sheetId: string): Promise<StoredComment[]> {
     const rows = await readRows(sheetId, SHEET_RANGE);
     return parseSheetRows(rows);
   } catch (error) {
-    // When sharing the existing sheet before a "Comments" tab is added,
-    // Google Sheets returns HTTP 400 for the missing range; treat as empty.
+    // If the "Comments" tab does not exist yet, Google Sheets answers 400.
     if (error instanceof Error && error.message.includes("400")) {
       return [];
     }
@@ -180,7 +211,7 @@ async function readSheetComments(sheetId: string): Promise<StoredComment[]> {
 async function readAllStoredComments(): Promise<StoredComment[]> {
   const backend = storageBackend();
   if (backend.kind === "disabled") return [];
-  if (backend.kind === "local") return readLocalStore();
+  if (backend.kind === "file") return readFileStore(backend.filePath);
   return readSheetComments(backend.sheetId);
 }
 
@@ -189,8 +220,8 @@ async function appendStoredComment(comment: StoredComment): Promise<void> {
   if (backend.kind === "disabled") {
     throw new Error("Blog comments are not configured.");
   }
-  if (backend.kind === "local") {
-    await appendLocalStore(comment);
+  if (backend.kind === "file") {
+    await appendFileStore(backend.filePath, comment);
     return;
   }
   await appendRow(backend.sheetId, SHEET_RANGE, [

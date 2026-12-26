@@ -11,9 +11,9 @@ export const SESSION_COOKIE = "investments_session";
 export const STATE_COOKIE = "investments_oauth_state";
 const SESSION_TTL = 60 * 60 * 24 * 365;
 
-// "hecker.vc – Investments access log" in Jan's Drive, shared with the
-// service account as editor. Tab "Log" holds the visits, tab "Investments"
-// the list (kept out of the public repo).
+// "hecker.vc" in Jan's Drive, shared with the service account as editor.
+// Tab "Log" holds the visits, tab "Investments" the list (kept out of the
+// public repo), and tab "Comments" the blog comments.
 export const SHEET_ID = "14DenqZXPU0nAnZHAOtyHbZY3oGpW9Sx2U54pA-METnI";
 
 export type Reader = { email: string; name: string };
