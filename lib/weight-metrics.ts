@@ -1,4 +1,5 @@
 import { google } from "googleapis";
+import { getCredentialsFromEnv } from "./google-sheets";
 
 // File: https://docs.google.com/spreadsheets/d/12kHjNl0sjaZzCweM0pXahO8ij_wljivv3cnSMeypFaM/edit?gid=0#gid=0
 
@@ -11,28 +12,6 @@ export interface WeightEntry {
   timestamp: string;
   weight: number;
   fatMassPercent: string;
-}
-
-export function getCredentialsFromEnv(): string {
-  const credentialsEnvVar = process.env.GOOGLE_SERVICE_ACCOUNT_CREDENTIALS;
-
-  if (!credentialsEnvVar) {
-    throw new Error(
-      "Service account credentials not found in environment variables.",
-    );
-  }
-
-  let credentialsJson = credentialsEnvVar;
-
-  if (credentialsJson.startsWith('"') && credentialsJson.endsWith('"')) {
-    credentialsJson = credentialsJson.substring(1, credentialsJson.length - 1);
-  }
-
-  // dotenv in Next 16 expands \n inside double-quoted values to real
-  // newlines, turning \\n into `\` + newline, which breaks JSON.parse.
-  credentialsJson = credentialsJson.replace(/\\\r?\n/g, "\\n");
-
-  return credentialsJson;
 }
 
 async function getSheets() {
