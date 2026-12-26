@@ -13,13 +13,12 @@ import mepalSide from "./mepal-side.png";
 import tupperwareLid from "./tupperware-lid.png";
 import tupperwareSide from "./tupperware-side.png";
 
-const post = getPost("cheap-is-not-inexpensive");
+const post = getPost("guenstig-is-not-billig");
 
 export const metadata = postMetadata(post);
 
 const LUNCH_POT =
   "https://www.mepal.com/en/lunch-pot-ellipse-vivid-blue-107648010100";
-const MYMUESLI = "https://www.mymuesli.com/search?q=mepal";
 const MODULAR_MATE =
   "https://tupperware-eu.com/de/products/modulaire-basique-2-3-l";
 
@@ -29,6 +28,11 @@ function Source({ href, children }: { href: string; children: ReactNode }) {
       {children}
     </Link>
   );
+}
+
+/* A German word, so that screen readers pronounce it as one. */
+function German({ children }: { children: ReactNode }) {
+  return <span lang="de">{children}</span>;
 }
 
 /* One side of the comparison: the drawing, with its top edge marked. The
@@ -84,14 +88,14 @@ function SideView({
   );
 }
 
-export default function CheapIsNotInexpensivePage() {
+export default function GuenstigIsNotBilligPage() {
   return (
     <PostArticle post={post}>
       <p>This is my first blog post, and it’s about two plastic boxes.</p>
       <p>
-        Left: a muesli cup from <Source href={LUNCH_POT}>Mepal</Source> (with
-        the <Source href={MYMUESLI}>mymuesli</Source> logo on it). Right:{" "}
-        <Source href={MODULAR_MATE}>Tupperware</Source>, around 40 years old.
+        On the left, a muesli cup from <Source href={LUNCH_POT}>Mepal</Source>.
+        On the right, a <Source href={MODULAR_MATE}>Tupperware</Source> box
+        that’s around 40 years old.
       </p>
       <PostFigure className="max-w-[570px]">
         <div className="flex items-end justify-between">
@@ -136,13 +140,23 @@ export default function CheapIsNotInexpensivePage() {
         </figcaption>
       </PostFigure>
       <p>
-        Now take the top of the left one off and put it down. It can’t stand
-        properly because it’s rounded. Why? You do this every single time you
-        eat your muesli!
+        Take the top of the cup off and put it down. It can’t stand properly,
+        because it’s rounded. And you do this every single time you eat your
+        muesli!
       </p>
       <p>
-        The Tupperware lid is just flat. And it has a flap, so for pouring you
+        The Tupperware lid is just flat. It also has a flap, so for pouring you
         don’t even have to take it off.
+      </p>
+      <p>
+        In German we have two words for cheap. <em lang="de">Günstig</em> means
+        it doesn’t cost much. <em lang="de">Billig</em> means it doesn’t cost
+        much, and you notice it. But I don’t think <German>billig</German> is
+        really about the price. The cup is{" "}
+        <Source href={LUNCH_POT}>about €17</Source>, and a new Tupperware box is{" "}
+        <Source href={MODULAR_MATE}>about €20</Source>. The cup feels{" "}
+        <German>billig</German> to me because of that one moment when I put the
+        top down.
       </p>
       <h2>Somebody drew this</h2>
       <PostAside
@@ -187,7 +201,6 @@ export default function CheapIsNotInexpensivePage() {
           className="w-full"
         />
       </PostFigure>
-      <h2>And Mepal?</h2>
       <p>
         The cup is{" "}
         <Source href="https://patents.google.com/patent/USD809914S1/en">
@@ -197,51 +210,58 @@ export default function CheapIsNotInexpensivePage() {
         <Source href="https://www.deepsnieuws.nl/diepenheimer-johan-weernink-ridder-in-de-orde-van-oranje-nassau/">
           designed 504 products there
         </Source>
-        . So he’s not some random guy!
-      </p>
-      <p>
-        And there are good ideas in it. Muesli and yoghurt stay separate, both
-        halves have their own lid, and{" "}
-        <Source href={LUNCH_POT}>the lids fit on both</Source>. Honestly, it
-        also looks nicer than the Tupperware.
-      </p>
-      <p>
-        But then the top is rounded. It even won an{" "}
+        , so he’s not some random guy. And there are good ideas in it: muesli
+        and yoghurt stay separate, and{" "}
+        <Source href={LUNCH_POT}>the lids fit on both halves</Source>. It even
+        won an{" "}
         <Source href="https://ifdesign.com/en/winner-ranking/project/mepal-lunchpot/235359">
           iF Design Award
         </Source>
-        , and I don’t get why. Did nobody ever put the lid down?
-      </p>
-      <h2>Günstig vs. billig</h2>
-      <p>
-        In German we have two words for cheap. <em>Günstig</em> means it doesn’t
-        cost much. <em>Billig</em> means it doesn’t cost much, and you notice
-        it.
+        .
       </p>
       <p>
-        I’m not sure either of these is really günstig. The cup is{" "}
-        <Source href={MYMUESLI}>about €17</Source>, and a new Tupperware box is{" "}
-        <Source href={MODULAR_MATE}>about €20</Source>. For plastic! But it’s
-        about the principle: only the left one feels billig to me.
+        So it wasn’t a lack of talent. And I doubt that a flat top costs more
+        than a rounded one. Somebody just had to put it down once.
+      </p>
+      <h2>Good enough for the rich</h2>
+      <p>
+        Funny thing is, one of the people who helped start iF was Wilhelm
+        Wagenfeld, who came from the Bauhaus. He said that good household
+        products should always be{" "}
+        <Source href="https://ifdesign.com/en/if-magazine/industrial-design-pioneer-wilhelm-wagenfeld-and-if">
+          “cheap enough for the worker and good enough for the rich”
+        </Source>
+        . Around 1938 he designed{" "}
+        <Source href="https://collections.vam.ac.uk/item/O121129">
+          storage boxes
+        </Source>{" "}
+        that stack and fit together. Pretty much the Tupperware idea, but in
+        glass.
       </p>
       <p>
-        And not everything has to be super high quality. It’s a plastic box. But
-        if something should last 40 years, somebody has to sit down and really
-        use it first. Where do I put the lid? How do I pour? Does it fit in the
+        I really like that thinking. Good quality was supposed to be the normal
+        version. Today it’s often the upgrade: if you want the product somebody
+        thought through, you buy the premium one.
+      </p>
+      <p>
+        I don’t need a premium muesli cup. I just want the €17 one to stand.
+      </p>
+      <h2>Put the lid down</h2>
+      <p>
+        So here’s my test for product designers, and it works for software too.
+        Use your own product for a week, like a normal person. Look for the
+        thing you do every single time, and fix that before you touch anything
+        else. Where do I put the lid? How do I pour? Does it fit in the
         cupboard?
       </p>
       <p>
-        For me that’s the German quality thing. Well, Mepal is Dutch, Tupperware
-        is American and Bob is Belgian. So much for that. But you know what I
-        mean. And I feel like it’s gone in so many products.
+        I build products myself, and I’m sure there are a few rounded lids in
+        there too.
       </p>
       <p>
-        Props to my dad here: he’s the one who drilled <em>Qualität</em> into
-        me. I guess it worked, because now I’m writing about lids.
-      </p>
-      <p>
-        So, product designers: please spend more time with your own stuff. Take
-        the lid off, put it down, see what happens.
+        Props to my dad here: he’s the one who drilled{" "}
+        <em lang="de">Qualität</em> into me. I guess it worked, because now I’m
+        writing about lids.
       </p>
       <PostFootnote>
         Drawings: US design patents Des. 277,724, Des. 276,400 (Dart Industries,

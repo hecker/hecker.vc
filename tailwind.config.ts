@@ -21,7 +21,12 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["var(--font-geist)", "system-ui", "sans-serif"],
+        sans: [
+          "Geist Not Equal",
+          "var(--font-geist)",
+          "system-ui",
+          "sans-serif",
+        ],
         mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
       },
       // Prose follows the spacing scale in app/global.css.
