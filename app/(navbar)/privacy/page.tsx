@@ -16,6 +16,12 @@ export default function PrivacyPage() {
           Vercel Web Analytics and Speed Insights count page views and measure
           load times. They set no cookies and do not identify you.
         </p>
+        <h3>Comments</h3>
+        <p>
+          If you leave a comment on a blog post, I store the name and text you
+          enter, the time, and a hash of your IP address to block spam. Approved
+          comments appear under the post with your name and the date.
+        </p>
         <h3>Google sign-in</h3>
         <p>
           One private page asks you to sign in with Google. Google then shares

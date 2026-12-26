@@ -1,30 +1,12 @@
 import clsx from "clsx";
 import Image, { type StaticImageData } from "next/image";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import PostComments from "components/comments";
 import { PageTitle, Prose } from "components/page";
+import { PostDate } from "components/post-date";
 import type { Post } from "lib/posts";
 
-export function PostDate({
-  date,
-  className,
-}: {
-  date: string;
-  className?: string;
-}) {
-  return (
-    <time
-      dateTime={date}
-      className={clsx("text-neutral-500 dark:text-neutral-400", className)}
-    >
-      {new Date(date).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-        timeZone: "UTC",
-      })}
-    </time>
-  );
-}
+export { PostDate };
 
 export function PostArticle({
   post,
@@ -41,6 +23,9 @@ export function PostArticle({
       <div className="mt-section leading-body text-pretty [&_h2]:mt-chapter">
         <Prose>{children}</Prose>
       </div>
+      <Suspense fallback={null}>
+        <PostComments slug={post.slug} />
+      </Suspense>
     </article>
   );
 }

@@ -51,6 +51,13 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: [
+    "jan-mini.local",
+    "jan-mini",
+    "192.168.178.171",
+    "100.113.201.104",
+    "*.ts.net",
+  ],
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {
