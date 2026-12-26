@@ -81,13 +81,7 @@ async function WeightStats() {
 
         <p className="text-sm text-neutral-500 dark:text-neutral-400">
           Last updated:{" "}
-          {new Date(
-            latest.timestamp
-              .replace("Date: ", "")
-              .replace(" at ", " ")
-              .replace("AM", " AM")
-              .replace("PM", " PM"),
-          ).toLocaleDateString("en-US", {
+          {new Date(latest.timestamp).toLocaleDateString("en-US", {
             month: "long",
             day: "numeric",
             year: "numeric",

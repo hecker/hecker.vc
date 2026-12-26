@@ -38,18 +38,11 @@ interface WeightChartProps {
 }
 
 export default function WeightChart({ weights }: WeightChartProps) {
-  const parsedData = weights.map((entry) => {
-    const dateStr = entry.timestamp
-      .replace("Date: ", "")
-      .replace(" at ", " ")
-      .replace("AM", " AM")
-      .replace("PM", " PM");
-    return {
-      x: new Date(dateStr),
-      y: entry.weight,
-      fatPercent: parseFloat(entry.fatMassPercent),
-    };
-  });
+  const parsedData = weights.map((entry) => ({
+    x: new Date(entry.timestamp),
+    y: entry.weight,
+    fatPercent: parseFloat(entry.fatMassPercent),
+  }));
 
   const data = {
     datasets: [

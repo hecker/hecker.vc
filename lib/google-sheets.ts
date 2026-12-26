@@ -9,6 +9,10 @@ import { createSign } from "node:crypto";
 const API = "https://sheets.googleapis.com/v4/spreadsheets";
 const SCOPE = "https://www.googleapis.com/auth/spreadsheets";
 
+// "hecker.vc" in Jan's Drive, shared with the service account as editor.
+// Tabs: Measurements, Investments, Log, Comments.
+export const SHEET_ID = "14DenqZXPU0nAnZHAOtyHbZY3oGpW9Sx2U54pA-METnI";
+
 export function getCredentialsFromEnv(): string {
   const credentialsEnvVar = process.env.GOOGLE_SERVICE_ACCOUNT_CREDENTIALS;
 

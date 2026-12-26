@@ -12,8 +12,11 @@ import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { cacheLife, cacheTag } from "next/cache";
-import { SHEET_ID as HECKER_SHEET_ID } from "app/(navbar)/investments/access";
-import { appendRow, readRows } from "lib/google-sheets";
+import {
+  appendRow,
+  readRows,
+  SHEET_ID as HECKER_SHEET_ID,
+} from "lib/google-sheets";
 import { posts } from "lib/posts";
 
 export type CommentStatus = "approved" | "pending";
