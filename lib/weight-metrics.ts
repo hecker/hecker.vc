@@ -1,7 +1,9 @@
+import { cacheLife, cacheTag } from "next/cache";
 import { readRows, SHEET_ID } from "./google-sheets";
 
 // File: https://docs.google.com/spreadsheets/d/14DenqZXPU0nAnZHAOtyHbZY3oGpW9Sx2U54pA-METnI
 const MEASUREMENTS_RANGE = "Measurements!A:D";
+export const WEIGHTS_CACHE_TAG = "weights";
 
 export interface WeightEntry {
   timestamp: string;
@@ -9,7 +11,7 @@ export interface WeightEntry {
   fatMassPercent: string;
 }
 
-function normalizeTimestamp(raw: string): string {
+export function normalizeWeightTimestamp(raw: string): string {
   return raw
     .replace(/^Date:\s*/i, "")
     .replace(/\s+at\s+/i, " ")
@@ -17,7 +19,7 @@ function normalizeTimestamp(raw: string): string {
     .trim();
 }
 
-function parseWeight(raw: string): number {
+export function parseWeightValue(raw: string): number {
   return parseFloat(
     raw
       .replace(/^Weight:\s*/i, "")
@@ -56,8 +58,8 @@ async function fetchWeights(): Promise<WeightEntry[]> {
         const [rawTimestamp = "", rawWeight = "", , rawFatPercent = ""] = row;
         if (!rawTimestamp.trim() && !rawWeight.trim()) return null;
 
-        const timestamp = normalizeTimestamp(rawTimestamp);
-        const weight = parseWeight(rawWeight);
+        const timestamp = normalizeWeightTimestamp(rawTimestamp);
+        const weight = parseWeightValue(rawWeight);
         const fatMassPercent = parseFatMassPercent(rawFatPercent);
 
         if (!timestamp || Number.isNaN(Date.parse(timestamp))) {
@@ -83,8 +85,20 @@ async function fetchWeights(): Promise<WeightEntry[]> {
   }
 }
 
-// Caching happens via "use cache" (`cachedWeights` in `components/metrics.tsx`),
-// so no in-memory cache is needed here.
 export async function getAllWeights(): Promise<WeightEntry[]> {
   return fetchWeights();
+}
+
+// Single cache entry for weight data, shared by the home-page number and
+// the /weight page stats. Sorted oldest -> newest, tagged for instant
+// webhook/cron revalidation via revalidateTag("weights", "max").
+export async function cachedWeights(): Promise<WeightEntry[]> {
+  "use cache";
+  cacheLife("metrics");
+  cacheTag(WEIGHTS_CACHE_TAG);
+  const weights = await getAllWeights();
+  weights.sort(
+    (a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime(),
+  );
+  return weights;
 }

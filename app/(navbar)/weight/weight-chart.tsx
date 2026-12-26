@@ -38,11 +38,17 @@ interface WeightChartProps {
 }
 
 export default function WeightChart({ weights }: WeightChartProps) {
-  const parsedData = weights.map((entry) => ({
-    x: new Date(entry.timestamp),
-    y: entry.weight,
-    fatPercent: parseFloat(entry.fatMassPercent),
-  }));
+  const parsedData = weights.map((entry) => {
+    const fat = parseFloat(entry.fatMassPercent);
+    return {
+      x: new Date(entry.timestamp),
+      y: entry.weight,
+      fatPercent: Number.isNaN(fat) ? null : fat,
+    };
+  });
+  const fatValues = parsedData
+    .map((d) => d.fatPercent)
+    .filter((v): v is number => v !== null);
 
   const data = {
     datasets: [
@@ -67,6 +73,7 @@ export default function WeightChart({ weights }: WeightChartProps) {
         borderColor: "rgba(115, 115, 115, 0.5)",
         backgroundColor: "transparent",
         fill: false,
+        spanGaps: true,
         tension: 0.4,
         pointRadius: 0,
         pointHitRadius: 10,
@@ -106,6 +113,7 @@ export default function WeightChart({ weights }: WeightChartProps) {
             return format(new Date(items[0].raw.x), "MMMM d, yyyy");
           },
           label(item: any) {
+            if (item.raw.y == null) return "";
             const dataset = item.dataset;
             if (dataset.label === "Weight") {
               return `Weight: ${item.raw.y} kg`;
@@ -163,12 +171,8 @@ export default function WeightChart({ weights }: WeightChartProps) {
         position: "left",
       },
       y1: {
-        min: Math.floor(
-          Math.min(...weights.map((w) => parseFloat(w.fatMassPercent))) - 1,
-        ),
-        max: Math.ceil(
-          Math.max(...weights.map((w) => parseFloat(w.fatMassPercent))) + 1,
-        ),
+        min: fatValues.length ? Math.floor(Math.min(...fatValues) - 1) : 0,
+        max: fatValues.length ? Math.ceil(Math.max(...fatValues) + 1) : 50,
         grid: {
           display: false,
         },
