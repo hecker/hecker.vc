@@ -43,6 +43,9 @@ async function WeightStats() {
   }
 
   const latest = weights[weights.length - 1];
+  const latestFat =
+    [...weights].reverse().find((w) => w.fatMassPercent !== "")
+      ?.fatMassPercent ?? null;
   const bmi = calculateBMI(latest.weight);
 
   return (
@@ -69,7 +72,10 @@ async function WeightStats() {
             Body Fat
           </h2>
           <p className="text-2xl font-bold text-neutral-800 dark:text-neutral-200">
-            <Digits name="stat-body-fat" value={`${latest.fatMassPercent}%`} />
+            <Digits
+              name="stat-body-fat"
+              value={latestFat ? `${latestFat}%` : "–"}
+            />
           </p>
         </div>
       </div>
@@ -81,16 +87,11 @@ async function WeightStats() {
 
         <p className="text-sm text-neutral-500 dark:text-neutral-400">
           Last updated:{" "}
-          {new Date(
-            latest.timestamp
-              .replace("Date: ", "")
-              .replace(" at ", " ")
-              .replace("AM", " AM")
-              .replace("PM", " PM"),
-          ).toLocaleDateString("en-US", {
+          {new Date(latest.timestamp).toLocaleDateString("en-US", {
             month: "long",
             day: "numeric",
             year: "numeric",
+            timeZone: "Europe/Berlin",
           })}
         </p>
       </div>

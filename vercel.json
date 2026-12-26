@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/withings/cron",
+      "schedule": "17 5 * * *"
+    }
+  ]
+}

@@ -9,6 +9,10 @@ import { createSign } from "node:crypto";
 const API = "https://sheets.googleapis.com/v4/spreadsheets";
 const SCOPE = "https://www.googleapis.com/auth/spreadsheets";
 
+// "hecker.vc" in Jan's Drive, shared with the service account as editor.
+// Visible tabs: Measurements, Investments, Log, Comments (plus hidden _Withings).
+export const SHEET_ID = "14DenqZXPU0nAnZHAOtyHbZY3oGpW9Sx2U54pA-METnI";
+
 export function getCredentialsFromEnv(): string {
   const credentialsEnvVar = process.env.GOOGLE_SERVICE_ACCOUNT_CREDENTIALS;
 
@@ -52,7 +56,11 @@ function bearer(scope: string) {
 async function request(url: string, scope: string, init?: RequestInit) {
   const res = await fetch(url, {
     ...init,
-    headers: { authorization: bearer(scope) },
+    headers: {
+      authorization: bearer(scope),
+      ...(init?.body ? { "content-type": "application/json" } : {}),
+      ...init?.headers,
+    },
     // Never let Next store a response: the sheets hold private data.
     cache: "no-store",
   });
@@ -71,14 +79,35 @@ export async function readRows(
   return data.values ?? [];
 }
 
+export async function appendRows(
+  spreadsheetId: string,
+  range: string,
+  rows: string[][],
+) {
+  if (rows.length === 0) return;
+  const url = `${API}/${spreadsheetId}/values/${encodeURIComponent(range)}:append?valueInputOption=RAW`;
+  await request(url, SCOPE, {
+    method: "POST",
+    body: JSON.stringify({ values: rows }),
+  });
+}
+
 export async function appendRow(
   spreadsheetId: string,
   range: string,
   row: string[],
 ) {
-  const url = `${API}/${spreadsheetId}/values/${encodeURIComponent(range)}:append?valueInputOption=RAW`;
+  await appendRows(spreadsheetId, range, [row]);
+}
+
+export async function writeCell(
+  spreadsheetId: string,
+  range: string,
+  value: string,
+) {
+  const url = `${API}/${spreadsheetId}/values/${encodeURIComponent(range)}?valueInputOption=RAW`;
   await request(url, SCOPE, {
-    method: "POST",
-    body: JSON.stringify({ values: [row] }),
+    method: "PUT",
+    body: JSON.stringify({ values: [[value]] }),
   });
 }

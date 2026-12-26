@@ -5,7 +5,9 @@ import { SpotifyIcon, GitHubIcon } from "components/icons";
 import Digits from "components/digits";
 import { getSpotifyFollowers } from "lib/spotify-metrics";
 import { getGithubFollowers } from "lib/github-metrics";
-import { getAllWeights, type WeightEntry } from "lib/weight-metrics";
+import { cachedWeights } from "lib/weight-metrics";
+
+export { cachedWeights };
 
 // Cached data wrappers: served instantly from cache on navigation,
 // revalidated in the background per the "metrics" profile in
@@ -32,18 +34,6 @@ async function cachedGithubFollowers(): Promise<number | null> {
     console.error("Failed to get GitHub followers:", error);
     return null;
   }
-}
-
-// Single cache entry for weight data, shared by the home-page number and
-// the /weight page stats. Sorted oldest → newest.
-export async function cachedWeights(): Promise<WeightEntry[]> {
-  "use cache";
-  cacheLife("metrics");
-  const weights = await getAllWeights();
-  weights.sort(
-    (a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime(),
-  );
-  return weights;
 }
 
 // transitions.dev skeleton pulse (14); size via className, e.g. "h-4 w-28".
