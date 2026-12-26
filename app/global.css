@@ -2,7 +2,7 @@
 @config "../tailwind.config.ts";
 
 /* The spacing scale, the only source for vertical distances. Steps of 4px
-   that grow by about 1.6 (2, 3, 5, 8 units), so each level of grouping is
+   that grow by about 1.6 (2, 3, 5, 8, 12 units), so each level of grouping is
    clearly looser than the one inside it. Usable as utilities: mb-para,
    space-y-section, gap-row. The .prose styles use the same variables. */
 @theme static {
@@ -10,6 +10,7 @@
   --spacing-heading: 0.75rem; /* 12px: section heading to its content */
   --spacing-para: 1.25rem; /* 20px: title to content, between paragraphs */
   --spacing-section: 2rem; /* 32px: nav to title, before a section */
+  --spacing-chapter: 3rem; /* 48px: before a heading in an article */
   --leading-body: 1.75; /* 28px at 16px */
 }
 

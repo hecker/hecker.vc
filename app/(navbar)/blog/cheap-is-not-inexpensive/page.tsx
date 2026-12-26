@@ -1,13 +1,17 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { PostArticle, PostAside, PostFigure, PostImage } from "components/post";
+import {
+  PostArticle,
+  PostAside,
+  PostFigure,
+  PostFootnote,
+  PostImage,
+} from "components/post";
 import { getPost, postMetadata } from "lib/posts";
 import fiveHeights from "./five-heights.png";
-import mepalCup from "./mepal-cup.png";
 import mepalSide from "./mepal-side.png";
 import tupperwareLid from "./tupperware-lid.png";
 import tupperwareSide from "./tupperware-side.png";
-import twoBoxes from "./two-boxes.png";
 
 const post = getPost("cheap-is-not-inexpensive");
 
@@ -28,11 +32,13 @@ function Source({ href, children }: { href: string; children: ReactNode }) {
 }
 
 /* One side of the comparison: the drawing, with its top edge marked. The
-   mark is drawn in the pixels of the image file. */
+   mark follows the contour in the pixels of the image file; `reference` is a
+   straight dashed line to compare it with. */
 function SideView({
   mark,
   viewBox,
   path,
+  reference,
   name,
   designer,
   className,
@@ -41,6 +47,7 @@ function SideView({
   mark: string;
   viewBox: string;
   path: string;
+  reference?: string;
   name: string;
   designer: string;
   className: string;
@@ -50,14 +57,24 @@ function SideView({
     <div
       className={`text-center text-xs whitespace-nowrap sm:text-sm ${className}`}
     >
-      <div className="mb-1 font-medium text-[#d97757]">{mark}</div>
+      <div className="mb-1 font-medium text-[#bf502b] dark:text-[#d97757]">
+        {mark}
+      </div>
       <div className="relative">
         {children}
         <svg
           aria-hidden="true"
           viewBox={viewBox}
-          className="absolute inset-0 size-full overflow-visible fill-none stroke-[#d97757] stroke-3"
+          className="absolute inset-0 size-full overflow-visible fill-none stroke-[#bf502b] stroke-3 dark:stroke-[#d97757]"
         >
+          {reference && (
+            <path
+              d={reference}
+              vectorEffect="non-scaling-stroke"
+              strokeDasharray="4 4"
+              className="stroke-neutral-500 stroke-1 dark:stroke-neutral-400"
+            />
+          )}
           <path d={path} vectorEffect="non-scaling-stroke" />
         </svg>
       </div>
@@ -76,14 +93,47 @@ export default function CheapIsNotInexpensivePage() {
         the <Source href={MYMUESLI}>mymuesli</Source> logo on it). Right:{" "}
         <Source href={MODULAR_MATE}>Tupperware</Source>, around 40 years old.
       </p>
-      <PostFigure className="w-4/5 max-w-[400px]">
-        <PostImage
-          src={twoBoxes}
-          alt="Blue Mepal muesli cup next to an old white Tupperware box"
-          sizes="400px"
-          priority
-          className="w-full"
-        />
+      <PostFigure className="max-w-[570px]">
+        <div className="flex items-end justify-between">
+          <SideView
+            mark="rounded"
+            viewBox="0 0 1532 2151"
+            path="M75 65.7L190 48.6L305 34.7L420 23.8L535 16.1L650 11.5L766 9.9L881 11.4L996 16L1111 23.7L1226 34.4L1341 48.3L1456 65.2"
+            reference="M-75 9.9H1607"
+            name="Mepal, 2016"
+            designer="Johan Weernink"
+            className="w-[40%] sm:w-[37%]"
+          >
+            <PostImage
+              src={mepalSide}
+              alt="Side view of the Mepal cup from its patent: the top is rounded"
+              sizes="210px"
+              drawing
+              priority
+              className="w-full"
+            />
+          </SideView>
+          <SideView
+            mark="flat"
+            viewBox="0 0 722 726"
+            path="M26 8L696 12"
+            name="Tupperware, 1982"
+            designer="Bob Daenen, Rino Conti"
+            className="w-[50%] sm:w-[46%]"
+          >
+            <PostImage
+              src={tupperwareSide}
+              alt="Side view of the Tupperware box from its patent: the lid is flat"
+              sizes="262px"
+              drawing
+              priority
+              className="w-full"
+            />
+          </SideView>
+        </div>
+        <figcaption className="mt-heading! text-[11px]! sm:text-xs!">
+          Side views from the original US design patents. Not to scale.
+        </figcaption>
       </PostFigure>
       <p>
         Now take the top of the left one off and put it down. It can’t stand
@@ -94,47 +144,6 @@ export default function CheapIsNotInexpensivePage() {
         The Tupperware lid is just flat. And it has a flap, so for pouring you
         don’t even have to take it off.
       </p>
-      <p>You can even see it in the original drawings:</p>
-      <PostFigure className="max-w-[440px]">
-        <div className="flex items-end justify-between px-row">
-          <SideView
-            mark="rounded"
-            viewBox="0 0 1528 2147"
-            path="M70 60Q764 -46 1458 60"
-            name="Mepal, 2016"
-            designer="Johan Weernink"
-            className="w-[38%]"
-          >
-            <PostImage
-              src={mepalSide}
-              alt="Side view of the Mepal cup from its patent: the top is rounded"
-              sizes="170px"
-              drawing
-              className="w-full"
-            />
-          </SideView>
-          <SideView
-            mark="flat"
-            viewBox="0 0 718 722"
-            path="M24 7L694 11"
-            name="Tupperware, 1982"
-            designer="Bob Daenen, Rino Conti"
-            className="w-[46%]"
-          >
-            <PostImage
-              src={tupperwareSide}
-              alt="Side view of the Tupperware box from its patent: the lid is flat"
-              sizes="205px"
-              drawing
-              className="w-full"
-            />
-          </SideView>
-        </div>
-        <figcaption className="mt-heading! text-center text-xs! text-balance">
-          Side views from the original US design patents (D809,914 and Des.
-          276,400). Not to scale.
-        </figcaption>
-      </PostFigure>
       <h2>Somebody drew this</h2>
       <PostAside
         image={
@@ -169,47 +178,35 @@ export default function CheapIsNotInexpensivePage() {
         you can see what’s inside. Somebody really thought about your kitchen
         cupboard there.
       </p>
-      <PostFigure className="max-w-[560px]">
+      <PostFigure>
         <PostImage
           src={fiveHeights}
           alt="The Tupperware box in five heights, drawings from the 1982 patent"
-          sizes="560px"
+          sizes="690px"
           drawing
           className="w-full"
         />
       </PostFigure>
       <h2>And Mepal?</h2>
-      <PostAside
-        image={
-          <PostImage
-            src={mepalCup}
-            alt="Mepal cup seen from above, drawing from the 2016 patent"
-            sizes="130px"
-            drawing
-            className="w-[130px] sm:w-[110px]"
-          />
-        }
-      >
-        <p>
-          The cup is{" "}
-          <Source href="https://patents.google.com/patent/USD809914S1/en">
-            from 2016
-          </Source>
-          , by Johan Weernink. He worked at Mepal for 40 years and{" "}
-          <Source href="https://www.deepsnieuws.nl/diepenheimer-johan-weernink-ridder-in-de-orde-van-oranje-nassau/">
-            designed 504 products there
-          </Source>
-          . So he’s not some random guy!
-        </p>
-        <p>
-          And there are good ideas in it. Muesli and yoghurt stay separate, both
-          halves have their own lid, and{" "}
-          <Source href={LUNCH_POT}>the lids fit on both</Source>. Honestly, it
-          also looks nicer than the Tupperware.
-        </p>
-      </PostAside>
       <p>
-        But then the top is round. It even won an{" "}
+        The cup is{" "}
+        <Source href="https://patents.google.com/patent/USD809914S1/en">
+          from 2016
+        </Source>
+        , by Johan Weernink. He worked at Mepal for 40 years and{" "}
+        <Source href="https://www.deepsnieuws.nl/diepenheimer-johan-weernink-ridder-in-de-orde-van-oranje-nassau/">
+          designed 504 products there
+        </Source>
+        . So he’s not some random guy!
+      </p>
+      <p>
+        And there are good ideas in it. Muesli and yoghurt stay separate, both
+        halves have their own lid, and{" "}
+        <Source href={LUNCH_POT}>the lids fit on both</Source>. Honestly, it
+        also looks nicer than the Tupperware.
+      </p>
+      <p>
+        But then the top is rounded. It even won an{" "}
         <Source href="https://ifdesign.com/en/winner-ranking/project/mepal-lunchpot/235359">
           iF Design Award
         </Source>
@@ -223,10 +220,9 @@ export default function CheapIsNotInexpensivePage() {
       </p>
       <p>
         I’m not sure either of these is really günstig. The cup is{" "}
-        <Source href={MYMUESLI}>about €17</Source>, and a new Tupperware box
-        like mine is <Source href={MODULAR_MATE}>about €20</Source>. For
-        plastic! But it’s about the principle: only the left one feels billig to
-        me.
+        <Source href={MYMUESLI}>about €17</Source>, and a new Tupperware box is{" "}
+        <Source href={MODULAR_MATE}>about €20</Source>. For plastic! But it’s
+        about the principle: only the left one feels billig to me.
       </p>
       <p>
         And not everything has to be super high quality. It’s a plastic box. But
@@ -247,12 +243,10 @@ export default function CheapIsNotInexpensivePage() {
         So, product designers: please spend more time with your own stuff. Take
         the lid off, put it down, see what happens.
       </p>
-      <p>
-        <em>
-          Drawings: US design patents Des. 277,724, Des. 276,400 (Dart
-          Industries, filed 1982) and D809,914 (Rosti Mepal, filed 2016).
-        </em>
-      </p>
+      <PostFootnote>
+        Drawings: US design patents Des. 277,724, Des. 276,400 (Dart Industries,
+        filed 1982) and D809,914 (Rosti Mepal, filed 2016).
+      </PostFootnote>
     </PostArticle>
   );
 }
