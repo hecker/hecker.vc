@@ -16,9 +16,9 @@ export type Holding = {
 };
 
 /* Google takes 200 to 900 ms per read, so each server instance keeps the list
-   in its own memory for five minutes. Not "use cache": that could store the
+   in its own memory for a day; it changes about once a week. Not "use cache": that could store the
    list outside the server. Call it only after the access check. */
-const MAX_AGE = 5 * 60 * 1000;
+const MAX_AGE = 24 * 60 * 60 * 1000;
 let cached: { at: number; sections: Map<string, Holding[]> } | undefined;
 
 export async function getPortfolio() {
