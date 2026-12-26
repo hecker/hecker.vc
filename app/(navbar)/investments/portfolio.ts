@@ -15,9 +15,17 @@ export type Holding = {
   year: string;
 };
 
+/* Google takes 200 to 900 ms per read, so each server instance keeps the list
+   in its own memory for five minutes. Not "use cache": that could store the
+   list outside the server. Call it only after the access check. */
+const MAX_AGE = 5 * 60 * 1000;
+let cached: { at: number; sections: Map<string, Holding[]> } | undefined;
+
 export async function getPortfolio() {
   // Only for a real visit, never in a prerender or prefetch.
   await connection();
+  if (cached && Date.now() - cached.at < MAX_AGE) return cached.sections;
+
   const rows = await readRows(SHEET_ID, "Investments!A2:G");
   const sections = new Map<string, Holding[]>();
   for (const [section, name, href, logo, note, stage, year] of rows) {
@@ -26,5 +34,6 @@ export async function getPortfolio() {
     items.push({ name, href, logo, note, stage, year });
     sections.set(section, items);
   }
+  cached = { at: Date.now(), sections };
   return sections;
 }
