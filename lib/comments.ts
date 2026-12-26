@@ -1,12 +1,13 @@
-/* Blog comments storage: Google Sheets in production when
-   BLOG_COMMENTS_SHEET_ID is configured, and a gitignored local JSON file in
-   development so comments can be tested without cloud credentials.
-   Server only. */
+/* Blog comments storage: Google Sheets in production (using
+   BLOG_COMMENTS_SHEET_ID or sharing the existing hecker.vc sheet), and a
+   gitignored local JSON file in development so comments can be tested without
+   cloud credentials. Server only. */
 
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { cacheLife, cacheTag } from "next/cache";
+import { SHEET_ID as HECKER_SHEET_ID } from "app/(navbar)/investments/access";
 import { appendRow, readRows } from "lib/google-sheets";
 import { posts } from "lib/posts";
 
@@ -46,16 +47,24 @@ type StorageBackend =
   | { kind: "disabled" };
 
 function storageBackend(): StorageBackend {
-  const sheetId = process.env.BLOG_COMMENTS_SHEET_ID?.trim();
-  if (sheetId) return { kind: "sheets", sheetId };
+  const explicitSheetId = process.env.BLOG_COMMENTS_SHEET_ID?.trim();
+  if (explicitSheetId === "disabled") return { kind: "disabled" };
+  if (explicitSheetId) return { kind: "sheets", sheetId: explicitSheetId };
 
-  // Never serve local seed comments on production deployments.
+  // Keep local dev on the gitignored JSON store with seed comments when
+  // BLOG_COMMENTS_SHEET_ID is unset; never use seed data in production.
   if (
     process.env.NODE_ENV !== "production" ||
     (process.env.BLOG_COMMENTS_DEMO === "1" &&
       process.env.VERCEL_ENV !== "production")
   ) {
     return { kind: "local" };
+  }
+
+  // Share the existing hecker.vc Google Sheet ("Comments" tab) when the
+  // service account credentials already used by /weight and /investments exist.
+  if (process.env.GOOGLE_SERVICE_ACCOUNT_CREDENTIALS?.trim()) {
+    return { kind: "sheets", sheetId: HECKER_SHEET_ID };
   }
 
   return { kind: "disabled" };
@@ -154,12 +163,25 @@ function parseSheetRows(rows: string[][]): StoredComment[] {
   return out;
 }
 
+async function readSheetComments(sheetId: string): Promise<StoredComment[]> {
+  try {
+    const rows = await readRows(sheetId, SHEET_RANGE);
+    return parseSheetRows(rows);
+  } catch (error) {
+    // When sharing the existing sheet before a "Comments" tab is added,
+    // Google Sheets returns HTTP 400 for the missing range; treat as empty.
+    if (error instanceof Error && error.message.includes("400")) {
+      return [];
+    }
+    throw error;
+  }
+}
+
 async function readAllStoredComments(): Promise<StoredComment[]> {
   const backend = storageBackend();
   if (backend.kind === "disabled") return [];
   if (backend.kind === "local") return readLocalStore();
-  const rows = await readRows(backend.sheetId, SHEET_RANGE);
-  return parseSheetRows(rows);
+  return readSheetComments(backend.sheetId);
 }
 
 async function appendStoredComment(comment: StoredComment): Promise<void> {
