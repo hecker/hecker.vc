@@ -346,6 +346,189 @@ a .t-digit {
   }
 }
 
+/* Wish entry on /kit (components/wish-entry.tsx): the front of a Mac Studio
+   stands on the entry's name. First it is just the machine, then its ports
+   move up as eyes, the card slot bends into a frown and "i wish..." is
+   written next to it. Resting state = face; the :not([data-open]) rules put
+   the hardware back, so closing plays the same move quickly in reverse. */
+.t-wish {
+  --wish-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + 1px);
+  left: -0.5rem;
+  max-width: none;
+  /* the entries behind it stay reachable */
+  pointer-events: none;
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.18));
+  transform-origin: 20% 100%;
+  /* a short delay, so passing over the list doesn't trigger it */
+  transition:
+    opacity 160ms 70ms ease-out,
+    transform 260ms 70ms var(--wish-ease),
+    visibility 0s 70ms;
+}
+.t-wish[data-below] {
+  top: calc(100% + 4px);
+  bottom: auto;
+  transform-origin: 20% 0;
+}
+.t-wish:not([data-open]) {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(5px) scale(0.96);
+  transition:
+    opacity 130ms ease-out,
+    transform 130ms ease-out,
+    visibility 0s 130ms;
+}
+
+.t-wish-eye,
+.t-wish-eye path,
+.t-wish-mouth,
+.t-wish-tear {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.t-wish-eye {
+  transform: rotate(9deg);
+}
+.t-wish-eye.is-right {
+  transform: rotate(-9deg);
+}
+.t-wish-eye,
+.t-wish-mouth {
+  transition: transform 520ms 480ms cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+.t-wish-eye.is-right {
+  transition-delay: 520ms;
+}
+.t-wish-mouth {
+  transition-delay: 580ms;
+}
+.t-wish-light {
+  opacity: 0.35;
+  transition: opacity 400ms 600ms;
+}
+
+.t-wish:not([data-open]) .t-wish-eye {
+  transform: translate(-10px, 42.5px) scale(0.64);
+}
+.t-wish:not([data-open]) .t-wish-eye.is-right {
+  transform: translate(-21px, 42.5px) scale(0.64);
+}
+.t-wish:not([data-open]) .t-wish-mouth {
+  transform: translate(22.5px, 13.5px) scaleY(0.02);
+}
+.t-wish:not([data-open]) .t-wish-light {
+  opacity: 1;
+}
+.t-wish:not([data-open]) :is(.t-wish-eye, .t-wish-mouth, .t-wish-light) {
+  transition-duration: 130ms;
+  transition-delay: 0s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .t-wish[data-open] .t-wish-ink path {
+    stroke-dasharray: 1 2;
+    animation: t-wish-write 130ms linear backwards;
+  }
+  .t-wish[data-open] .t-wish-ink path:nth-child(1) {
+    animation-delay: 1000ms;
+  }
+  .t-wish[data-open] .t-wish-ink path:nth-child(2) {
+    animation-delay: 1130ms;
+  }
+  .t-wish[data-open] .t-wish-ink path:nth-child(3) {
+    animation-delay: 1210ms;
+    animation-duration: 240ms;
+  }
+  .t-wish[data-open] .t-wish-ink path:nth-child(4) {
+    animation-delay: 1450ms;
+  }
+  .t-wish[data-open] .t-wish-ink path:nth-child(5) {
+    animation-delay: 1580ms;
+  }
+  .t-wish[data-open] .t-wish-ink path:nth-child(6) {
+    animation-delay: 1660ms;
+    animation-duration: 180ms;
+  }
+  .t-wish[data-open] .t-wish-ink path:nth-child(7) {
+    animation-delay: 1840ms;
+    animation-duration: 240ms;
+  }
+  .t-wish[data-open] .t-wish-ink path:nth-child(8) {
+    animation-delay: 2250ms;
+  }
+  .t-wish[data-open] .t-wish-ink path:nth-child(9) {
+    animation-delay: 2500ms;
+  }
+  .t-wish[data-open] .t-wish-ink path:nth-child(10) {
+    animation-delay: 2750ms;
+  }
+  .t-wish[data-open] .t-wish-eye path {
+    animation: t-wish-blink 4.2s 1.4s infinite;
+  }
+  .t-wish[data-open] .t-wish-tear {
+    animation: t-wish-tear 3.6s 1.9s infinite backwards;
+  }
+}
+
+/* The opacity step hides the round cap a fully offset dash still paints. */
+@keyframes t-wish-write {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  1% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes t-wish-blink {
+  0%,
+  4%,
+  100% {
+    transform: none;
+  }
+  2% {
+    transform: scaleY(0.3);
+  }
+}
+/* Wells up at the eye, hangs for a moment, then runs down the front. */
+@keyframes t-wish-tear {
+  0% {
+    opacity: 1;
+    transform: translateY(-6px) scale(0);
+    animation-timing-function: ease-out;
+  }
+  28%,
+  42% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  68% {
+    opacity: 1;
+    transform: translateY(32px);
+  }
+  74%,
+  100% {
+    opacity: 0;
+    transform: translateY(37px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-wish,
+  .t-wish * {
+    transition: none !important;
+  }
+}
+
 /* List variant (e.g. /investments): with a fine pointer it keeps the
    slide-in reveal and the row truncates instead of wrapping; without one
    the mark has a reserved slot and just shows. */

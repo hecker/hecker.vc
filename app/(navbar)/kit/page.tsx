@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import EntityLink from "components/entity-link";
 import Page, { Prose } from "components/page";
+import WishEntry from "components/wish-entry";
 
 export const metadata: Metadata = {
   title: "Kit",
@@ -12,6 +13,8 @@ type Item = {
   href: string;
   logo: string;
   note: string;
+  /* Not mine (yet): looks the same until you hover over it */
+  wish?: boolean;
 };
 
 const hardware: Item[] = [
@@ -26,6 +29,13 @@ const hardware: Item[] = [
     href: "https://www.apple.com/mac-mini/",
     logo: "/logos/apple.png",
     note: "M4, 10-core CPU, 24 GB, always-on home server for my agents",
+  },
+  {
+    name: "Mac Studio",
+    href: "https://www.apple.com/mac-studio/",
+    logo: "/logos/apple.png",
+    note: "M5 Ultra, 36-core CPU, 80-core GPU, 256 GB unified memory, 2 TB",
+    wish: true,
   },
   {
     name: "Dell UltraSharp U3224KB",
@@ -210,10 +220,21 @@ function KitList({ title, items }: { title: string; items: Item[] }) {
       <ul>
         {items.map((item) => (
           <li key={item.name}>
-            <EntityLink href={item.href} logo={item.logo}>
-              {item.name}
-            </EntityLink>
-            , {item.note}
+            {item.wish ? (
+              <WishEntry
+                name={item.name}
+                href={item.href}
+                logo={item.logo}
+                note={item.note}
+              />
+            ) : (
+              <>
+                <EntityLink href={item.href} logo={item.logo}>
+                  {item.name}
+                </EntityLink>
+                , {item.note}
+              </>
+            )}
           </li>
         ))}
       </ul>
