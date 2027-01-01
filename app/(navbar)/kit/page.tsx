@@ -11,9 +11,9 @@ export const metadata: Metadata = {
 type Item = {
   name: string;
   href: string;
-  logo: string;
+  logo?: string;
   note: string;
-  /* Not mine (yet): looks the same until you hover over it */
+  /* Not mine (yet): hovering shows a drawing instead of the logo */
   wish?: boolean;
 };
 
@@ -33,7 +33,6 @@ const hardware: Item[] = [
   {
     name: "Mac Studio",
     href: "https://www.apple.com/mac-studio/",
-    logo: "/logos/apple.png",
     note: "M5 Ultra, 36-core CPU, 80-core GPU, 256 GB unified memory, 2 TB",
     wish: true,
   },
@@ -221,12 +220,7 @@ function KitList({ title, items }: { title: string; items: Item[] }) {
         {items.map((item) => (
           <li key={item.name}>
             {item.wish ? (
-              <WishEntry
-                name={item.name}
-                href={item.href}
-                logo={item.logo}
-                note={item.note}
-              />
+              <WishEntry name={item.name} href={item.href} note={item.note} />
             ) : (
               <>
                 <EntityLink href={item.href} logo={item.logo}>
