@@ -1,43 +1,17 @@
 "use client";
 
+import clsx from "clsx";
 import EntityLink from "components/entity-link";
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { BUT_SOON, I_WISH, type Ink } from "components/wish-ink";
+import { type RefObject, useEffect, useRef, useState } from "react";
 
 /* Room the drawing needs above the name, otherwise it opens below. */
-const DRAWING_SPACE = 120;
-
-/* The handwriting, one entry per pen stroke, in writing order. */
-const I_WISH = [
-  "M0-13C-.5-8-1-3 .5-.5C1.5 1 3.5 0 5-2.5",
-  "M.8-19.5L1-19",
-  "M13-13C12-7 12.5 0 16 0C19.5 0 21-5 21.5-11C21.3-5 22 0 25.5 0C29.5 0 31.5-6 30.5-13",
-  "M38-12.5C37.5-8 37-3 38.5-.5C39.5 1 41.5 0 43-2.5",
-  "M38.8-19.5L39-19",
-  "M54-11.5C51-14 46.5-12.5 47.5-9.5C48.5-6.5 54.5-6.5 54-2.8C53.5 1 48 1 45.5-1.5",
-  "M61-24C60.5-16 60-8 60 0C60.5-6 63-12.5 67-12.5C71-12.5 69.5-5 70-1.5C70.3 .5 72 .5 73.5-1",
-  "M79.5-.6L79.7-.4",
-  "M86-.8L86.2-.6",
-  "M92.5-.4L92.7-.2",
-];
-const BUT_SOON = [
-  "M0-23C-.5-15-.5-7 0 0C1-8 4-12.5 7-12C11-11 10.5-1 5.5 0C3 .4 1-.8 0-2.5",
-  "M15-12C14-5 14.5 0 18 0C21.5 0 23.5-5 24-12C23.5-6 23.5 0 27-.5",
-  "M33-20C32.5-12 32-3 33.5-.8C34.5 .8 36.5 .3 38-1.5",
-  "M29-12.5L37.5-13.5",
-  "M56.5-11.5C53.5-14 49-12.5 50-9.5C51-6.5 57-6.5 56.5-2.8C56 1 50.5 1 48-1.5",
-  "M66-12C61.5-12.5 60-7 60.5-3.5C61 .5 67 1 69-3C71-7.5 70-11.5 66-12",
-  "M79.5-12C75-12.5 73.5-7 74-3.5C74.5 .5 80.5 1 82.5-3C84.5-7.5 83.5-11.5 79.5-12",
-  "M88-12.5C87.5-8 87.5-4 87.5 0C88-6 91-12.5 94.5-12.5C98-12.5 97-5 97.5-1.5C97.8 .4 99.5 .4 101-1",
-  "M106.5-.6L106.7-.4",
-  "M112-.8L112.2-.6",
-  "M117.5-.4L117.7-.2",
-  "M123-.7L123.2-.5",
-];
+const DRAWING_SPACE = 96;
 
 /* A kit entry for something I don't own. At rest it is a normal entry. On
-   hover, keyboard focus or tap the front of a Mac Studio shows up and turns
-   into a sad face (styles: .t-wish in global.css). On touch the first tap
-   shows it and the second one opens the link. */
+   hover, keyboard focus or tap a Mac Studio pops up from behind its name and
+   plays a tiny story, sad then hopeful (styles: .t-wish in global.css). On
+   touch the first tap shows it and the second one opens the link. */
 export default function WishEntry({
   name,
   href,
@@ -50,12 +24,16 @@ export default function WishEntry({
   const entryRef = useRef<HTMLSpanElement>(null);
   const pointerType = useRef("");
   const leftWindow = useRef(false);
+  const gazeRef = useRef<SVGGElement>(null);
   const [open, setOpen] = useState(false);
+  // Counts the openings. As the drawing's key it restarts the story each time.
+  const [visit, setVisit] = useState(0);
   const [below, setBelow] = useState(false);
 
   const show = () => {
     const top = entryRef.current?.getBoundingClientRect().top ?? 0;
     setBelow(top < DRAWING_SPACE);
+    setVisit((count) => count + 1);
     setOpen(true);
   };
 
@@ -80,6 +58,15 @@ export default function WishEntry({
       ref={entryRef}
       onPointerEnter={(event) => {
         if (event.pointerType !== "touch") show();
+      }}
+      onPointerMove={(event) => {
+        // The eyes follow the pointer a little.
+        const gaze = gazeRef.current;
+        if (!gaze || event.pointerType === "touch") return;
+        const { left, width } = gaze.getBoundingClientRect();
+        const offset = (event.clientX - left - width / 2) / 50;
+        const x = Math.max(-2, Math.min(2.5, offset));
+        gaze.style.transform = `translate(${x.toFixed(1)}px, 0.6px)`;
       }}
       onPointerLeave={(event) => {
         if (event.pointerType !== "touch") setOpen(false);
@@ -113,7 +100,14 @@ export default function WishEntry({
         <EntityLink href={href} aria-describedby="wish-note">
           {name}
         </EntityLink>
-        <SadMacStudio open={open} below={below} />
+        {visit > 0 && (
+          <WishfulMacStudio
+            key={visit}
+            open={open}
+            below={below}
+            gazeRef={gazeRef}
+          />
+        )}
       </span>
       , {note}
       <span id="wish-note" className="sr-only">
@@ -124,93 +118,176 @@ export default function WishEntry({
   );
 }
 
-/* Everything is drawn in its final place. The CSS moves the two ports and
-   the card slot back to where they sit on the real machine. */
-function SadMacStudio({ open, below }: { open: boolean; below: boolean }) {
+/* The front of a Mac Studio. Everything is drawn in its final, hopeful pose;
+   the keyframes start from the real machine, with the ports and the card slot
+   where Apple put them. Nested groups each carry one kind of movement. */
+function WishfulMacStudio({
+  open,
+  below,
+  gazeRef,
+}: {
+  open: boolean;
+  below: boolean;
+  gazeRef: RefObject<SVGGElement | null>;
+}) {
   return (
-    <svg
+    <span
       className="t-wish"
       data-open={open || undefined}
       data-below={below || undefined}
-      width="220"
-      height="106"
-      viewBox="0 0 220 106"
-      fill="none"
       aria-hidden="true"
     >
-      <defs>
-        <linearGradient id="wish-front" x2="0" y2="1">
-          <stop stopColor="#e6e7e9" />
-          <stop offset="1" stopColor="#c8c9cc" />
-        </linearGradient>
-        <linearGradient id="wish-edges">
-          <stop stopColor="#77797d" stopOpacity="0.55" />
-          <stop offset="0.025" stopColor="#fff" stopOpacity="0.5" />
-          <stop offset="0.07" stopColor="#fff" stopOpacity="0" />
-          <stop offset="0.93" stopColor="#fff" stopOpacity="0" />
-          <stop offset="0.975" stopColor="#fff" stopOpacity="0.5" />
-          <stop offset="1" stopColor="#77797d" stopOpacity="0.55" />
-        </linearGradient>
-        <pattern
-          id="wish-vents"
-          width="3"
-          height="3"
-          patternUnits="userSpaceOnUse"
-        >
-          <circle cx="0.8" cy="0.8" r="0.65" fill="#3c3d40" />
-          <circle cx="2.3" cy="2.3" r="0.65" fill="#3c3d40" />
-        </pattern>
-      </defs>
+      <svg width="170" height="83" viewBox="0 0 184 90" fill="none">
+        <defs>
+          <linearGradient id="wish-front" x2="0" y2="1">
+            <stop stopColor="var(--wish-metal-1)" />
+            <stop offset="0.55" stopColor="var(--wish-metal-2)" />
+            <stop offset="1" stopColor="var(--wish-metal-3)" />
+          </linearGradient>
+          <linearGradient id="wish-edges">
+            <stop offset="0" stopColor="#4c4e52" stopOpacity="0.6" />
+            <stop offset="0.012" stopColor="#6a6c70" stopOpacity="0.35" />
+            <stop offset="0.03" stopColor="#fff" stopOpacity="0.7" />
+            <stop offset="0.055" stopColor="#fff" stopOpacity="0.25" />
+            <stop offset="0.085" stopColor="#5a5c60" stopOpacity="0.14" />
+            <stop offset="0.16" stopColor="#5a5c60" stopOpacity="0" />
+            <stop offset="0.84" stopColor="#5a5c60" stopOpacity="0" />
+            <stop offset="0.915" stopColor="#5a5c60" stopOpacity="0.14" />
+            <stop offset="0.945" stopColor="#fff" stopOpacity="0.25" />
+            <stop offset="0.97" stopColor="#fff" stopOpacity="0.7" />
+            <stop offset="0.988" stopColor="#6a6c70" stopOpacity="0.35" />
+            <stop offset="1" stopColor="#4c4e52" stopOpacity="0.6" />
+          </linearGradient>
+          <linearGradient id="wish-shade" x2="0" y2="1">
+            <stop offset="0.76" stopColor="#3a3c40" stopOpacity="0" />
+            <stop offset="1" stopColor="#3a3c40" stopOpacity="0.2" />
+          </linearGradient>
+          <linearGradient id="wish-foot">
+            <stop stopColor="#6e7074" />
+            <stop offset="0.5" stopColor="#b5b7ba" />
+            <stop offset="1" stopColor="#6e7074" />
+          </linearGradient>
+          <pattern
+            id="wish-vents"
+            width="2.4"
+            height="2.4"
+            patternUnits="userSpaceOnUse"
+          >
+            <circle cx="0.6" cy="0.6" r="0.55" fill="#2b2c2f" />
+            <circle cx="1.8" cy="1.8" r="0.55" fill="#2b2c2f" />
+          </pattern>
+          <radialGradient id="wish-glow">
+            <stop stopColor="#fff" stopOpacity="0.9" />
+            <stop offset="1" stopColor="#fff" stopOpacity="0" />
+          </radialGradient>
+        </defs>
 
-      <path d="M14 96H206L192 105H28Z" fill="#a3a5a8" />
-      <path d="M14 96H206L192 105H28Z" fill="url(#wish-vents)" />
-      <rect width="220" height="97" rx="4" fill="url(#wish-front)" />
-      <rect width="220" height="97" rx="4" fill="url(#wish-edges)" />
-      <circle className="t-wish-light" cx="183" cy="79" r="1.7" fill="#fff" />
+        <g className="t-wish-rise">
+          <g className="t-wish-mood">
+            <g className="t-wish-weight">
+              <path d="M19 80H165L155.5 89.5H28.5Z" fill="url(#wish-foot)" />
+              <path d="M19 80H165L155.5 89.5H28.5Z" fill="url(#wish-vents)" />
+              <path d="M19 81.5H165" stroke="#000" strokeOpacity="0.35" />
+              {["front", "edges", "shade"].map((layer) => (
+                <path
+                  key={layer}
+                  d="M3 0H181Q184 0 184 3V78Q184 81 181 81H3Q0 81 0 78V3Q0 0 3 0Z"
+                  fill={`url(#wish-${layer})`}
+                />
+              ))}
+              <path d="M2.5 0.5H181.5" stroke="#fff" strokeOpacity="0.75" />
 
-      <g stroke="#1f2023" strokeLinecap="round" strokeLinejoin="round">
-        <g className="t-wish-eye">
-          <path d="M46 32V41" strokeWidth="5" />
-        </g>
-        <g className="t-wish-eye is-right">
-          <path d="M74 32V41" strokeWidth="5" />
-        </g>
-        <path
-          className="t-wish-mouth"
-          d="M45 69Q60 55 75 69"
-          strokeWidth="3.2"
-          vectorEffect="non-scaling-stroke"
-        />
-        <g transform="translate(109 45) rotate(-5)" strokeWidth="2.2">
-          <Ink strokes={I_WISH} />
-        </g>
-        <g
-          transform="translate(111 76) rotate(-5) scale(.74)"
-          strokeWidth="2.6"
-        >
-          <Ink strokes={BUT_SOON} start={I_WISH.length} />
-        </g>
-      </g>
+              <g transform="translate(153.5 67)">
+                <circle className="t-wish-glow" r="5" fill="url(#wish-glow)" />
+                <circle className="t-wish-led" r="1.4" fill="#fff" />
+              </g>
 
-      <path
-        className="t-wish-tear"
-        d="M81 47C83.2 50.5 84.2 52.3 84.2 54A3.2 3.2 0 0 1 77.8 54C77.8 52.3 78.8 50.5 81 47Z"
-        fill="#5fb0ea"
-        stroke="#2f7fb8"
-        strokeWidth="0.8"
-      />
-    </svg>
+              <g ref={gazeRef} className="t-wish-gaze">
+                <g transform="translate(31 31)">
+                  <Eye />
+                </g>
+                <g transform="translate(53 31)">
+                  <Eye right />
+                </g>
+              </g>
+              <g transform="translate(42 53)">
+                <path
+                  className="t-wish-mouth"
+                  d="M-12 3Q0-9 12 3"
+                  stroke="#17181a"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </g>
+              <g transform="translate(57 39)">
+                <path
+                  className="t-wish-tear"
+                  d="M0-4C1.5-1.6 2.4-.4 2.4 1A2.4 2.4 0 0 1-2.4 1C-2.4-.4-1.5-1.6 0-4Z"
+                  fill="#58aee9"
+                />
+              </g>
+
+              <g className="t-wish-line">
+                <Handwriting id="wish-pen-1" ink={I_WISH} />
+              </g>
+              <g className="t-wish-line is-second">
+                <Handwriting id="wish-pen-2" ink={BUT_SOON} />
+              </g>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </span>
   );
 }
 
-function Ink({ strokes, start = 0 }: { strokes: string[]; start?: number }) {
-  return strokes.map((d, i) => (
-    <path
-      key={d}
-      className="t-wish-ink"
-      pathLength="1"
-      d={d}
-      style={{ "--stroke": start + i } as CSSProperties}
-    />
-  ));
+function Eye({ right }: { right?: boolean }) {
+  return (
+    <g className={clsx("t-wish-eye", right && "is-right")}>
+      <rect
+        x="-2.3"
+        y="-5.7"
+        width="4.6"
+        height="11.4"
+        rx="2.3"
+        fill="#17181a"
+      />
+      <circle className="t-wish-glint" cx="0.5" cy="-3" r="1" fill="#fff" />
+    </g>
+  );
+}
+
+function Handwriting({ id, ink }: { id: string; ink: Ink }) {
+  return (
+    <>
+      <mask
+        id={id}
+        maskUnits="userSpaceOnUse"
+        x="-60"
+        y="-260"
+        width="1160"
+        height="320"
+      >
+        {ink.strokes.map(([path, start, duration]) => (
+          <path
+            key={path}
+            className="t-wish-pen"
+            pathLength="1"
+            d={path}
+            style={{
+              animationDelay: `${start}ms`,
+              animationDuration: `${duration}ms`,
+            }}
+          />
+        ))}
+      </mask>
+      <path
+        transform="scale(0.1)"
+        mask={`url(#${id})`}
+        d={ink.shape}
+        fill="#1b1c1f"
+      />
+    </>
+  );
 }
