@@ -16,6 +16,22 @@ import {
   InlineNumberSkeleton,
 } from "components/metrics";
 
+type Project = {
+  name: string;
+  href: string;
+  note: string;
+  source?: string;
+};
+
+const projects: Project[] = [
+  {
+    name: "steuer.so",
+    href: "https://steuer.so/?utm_source=hecker.vc&utm_medium=referral&utm_campaign=personal-site&utm_content=home",
+    note: "Prepare your German taxes yourself, with your AI agent.",
+    source: "https://github.com/hecker/steuern",
+  },
+];
+
 // cacheComponents forbids the current time in the static shell; a cached
 // component re-evaluates daily instead.
 async function Age() {
@@ -101,6 +117,29 @@ export default function HomePage() {
           </PrefetchLink>
           .
         </p>
+      </div>
+      <div className="text-neutral-700 dark:text-neutral-300">
+        <h2 className="mb-heading font-medium tracking-[-0.02em] text-neutral-700 dark:text-neutral-200">
+          Projects
+        </h2>
+        <ul className="space-y-row">
+          {projects.map(({ name, href, note, source }) => (
+            <li key={name}>
+              <EntityLink href={href}>{name}</EntityLink>
+              <p>
+                {note}
+                {source && (
+                  <>
+                    {" "}
+                    <EntityLink href={source} aria-label={`${name} source`}>
+                      Source
+                    </EntityLink>
+                  </>
+                )}
+              </p>
+            </li>
+          ))}
+        </ul>
       </div>
     </Page>
   );
