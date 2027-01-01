@@ -1,6 +1,6 @@
 /* Direct Withings OAuth2, encrypted rotating token store in _Withings!A1,
-   Notify webhook subscription, and Measurements!A:E sync. Zero external
-   dependencies. Server only. */
+   Notify webhook subscription, and Measurements!A:J sync. Zero external
+   dependencies. Server only. F:J are private: never return or log them. */
 
 import {
   createCipheriv,
@@ -10,7 +10,14 @@ import {
   randomBytes,
   timingSafeEqual,
 } from "node:crypto";
-import { appendRows, readRows, SHEET_ID, writeCell } from "./google-sheets";
+import {
+  appendRows,
+  ensureColumnCount,
+  readRows,
+  SHEET_ID,
+  writeCell,
+  writeRanges,
+} from "./google-sheets";
 import { normalizeWeightTimestamp, parseWeightValue } from "./weight-metrics";
 
 export const WITHINGS_AUTH_URL =
@@ -26,8 +33,21 @@ export const WITHINGS_OAUTH_COOKIE = "withings_oauth_state";
 const STATE_RANGE = "_Withings!A1";
 const MEASUREMENTS_APPEND_RANGE = "Measurements!A:E";
 const MEASUREMENTS_READ_RANGE = "Measurements!A2:E";
+const EXTRAS_READ_RANGE = "Measurements!F1:J";
+const EXTRAS_LAST_COLUMN = 10;
 const TOKEN_REFRESH_SKEW_MS = 5 * 60_000;
 const DEDUPE_WINDOW_MS = 90_000;
+
+// Columns F:J, in this order. Types and units as in "Measure - Getmeas" on
+// https://developer.withings.com/api-reference. Hydration is a mass, no percent.
+const EXTRA_METRICS = [
+  { type: 76, header: "Muscle mass (kg)", decimals: 2 },
+  { type: 77, header: "Hydration (kg)", decimals: 2 },
+  { type: 170, header: "Visceral fat", decimals: 2 },
+  { type: 11, header: "Heart pulse (bpm)", decimals: 0 },
+  { type: 88, header: "Bone mass (kg)", decimals: 2 },
+];
+const MEASTYPES = [1, 5, 6, 8, ...EXTRA_METRICS.map((m) => m.type)].join(",");
 
 export type WithingsTokenPurpose = "connect" | "webhook" | "cron";
 
@@ -62,6 +82,7 @@ interface WithingsMeasureGroup {
   grpid: number;
   category?: number;
   date: number;
+  deviceid?: string | null;
   measures: WithingsMeasureItem[];
 }
 
@@ -405,6 +426,100 @@ function formatMetric(value: number | undefined, decimals: number): string {
   return Number(value.toFixed(decimals)).toString();
 }
 
+interface MeasurementGroup {
+  date: number;
+  deviceid?: string | null;
+  weightKg?: number;
+  fatMassKg?: number;
+  fatRatioPct?: number;
+  fatFreeMassKg?: number;
+  extras: Map<number, number>;
+}
+
+// A scale can store the pulse in a group of its own. Same device and same
+// moment means same weigh-in; a blood pressure monitor is another device.
+function adoptDetachedExtras(
+  groups: MeasurementGroup[],
+  weighIns: MeasurementGroup[],
+) {
+  for (const grp of groups) {
+    if (grp.weightKg !== undefined || !grp.deviceid) continue;
+    const distance = (w: MeasurementGroup) => Math.abs(w.date - grp.date);
+    const [nearest] = weighIns
+      .filter(
+        (w) =>
+          w.deviceid === grp.deviceid && distance(w) * 1000 <= DEDUPE_WINDOW_MS,
+      )
+      .sort((a, b) => distance(a) - distance(b));
+    if (!nearest) continue;
+    for (const [type, value] of grp.extras) {
+      if (!nearest.extras.has(type)) nearest.extras.set(type, value);
+    }
+  }
+}
+
+function formatExtras(grp: MeasurementGroup): string[] {
+  return EXTRA_METRICS.map((m) =>
+    formatMetric(grp.extras.get(m.type), m.decimals),
+  );
+}
+
+// Returns F1:J with its header in place, or null when the columns cannot be
+// used. The weight sync must go on without them.
+async function prepareExtraColumns(): Promise<string[][] | null> {
+  try {
+    const rows = await readRows(SHEET_ID, EXTRAS_READ_RANGE).catch(async () => {
+      await ensureColumnCount(SHEET_ID, "Measurements", EXTRAS_LAST_COLUMN);
+      return readRows(SHEET_ID, EXTRAS_READ_RANGE);
+    });
+    const headers = EXTRA_METRICS.map((m) => m.header);
+    const current = headers.map((_, i) => (rows[0]?.[i] ?? "").trim());
+    if (headers.every((header, i) => current[i] === header)) return rows;
+
+    if (rows.some((row) => row.some((cell) => cell.trim() !== ""))) {
+      console.error("Measurements!F:J holds other data, extra values skipped.");
+      return null;
+    }
+    await writeRanges(SHEET_ID, [
+      { range: "Measurements!F1:J1", values: [headers] },
+    ]);
+    return rows;
+  } catch (error) {
+    console.error("Measurements!F:J is not ready:", error);
+    return null;
+  }
+}
+
+// Fills blank cells in F:J of rows this sync wrote earlier. Only an exact
+// timestamp counts, so a legacy IFTTT row never gets a value by guess.
+async function fillMissingExtras(
+  existingRows: string[][],
+  extraRows: string[][],
+  weighIns: MeasurementGroup[],
+) {
+  const byTimestamp = new Map(
+    weighIns.map((grp) => [new Date(grp.date * 1000).toISOString(), grp]),
+  );
+  const updates = existingRows.flatMap((row, index) => {
+    const grp = byTimestamp.get((row[0] ?? "").trim());
+    if (!grp) return [];
+    const sheetRow = index + 2;
+    const current = extraRows[sheetRow - 1] ?? [];
+    const values = formatExtras(grp).map((value, i) =>
+      value !== "" && (current[i] ?? "").trim() === "" ? value : null,
+    );
+    if (values.every((value) => value === null)) return [];
+    return [
+      { range: `Measurements!F${sheetRow}:J${sheetRow}`, values: [values] },
+    ];
+  });
+  try {
+    await writeRanges(SHEET_ID, updates);
+  } catch (error) {
+    console.error("Filling Measurements!F:J failed:", error);
+  }
+}
+
 export async function syncWithingsMeasurements(options?: {
   startdate?: number;
   enddate?: number;
@@ -422,7 +537,7 @@ export async function syncWithingsMeasurements(options?: {
   for (let page = 0; page < 10; page++) {
     const params = new URLSearchParams({
       action: "getmeas",
-      meastypes: "1,5,6,8",
+      meastypes: MEASTYPES,
       category: "1",
     });
     if (options?.startdate !== undefined) {
@@ -468,26 +583,22 @@ export async function syncWithingsMeasurements(options?: {
   }
 
   // Merge by grpid and sort oldest -> newest.
-  const byGroupId = new Map<
-    number,
-    {
-      date: number;
-      weightKg?: number;
-      fatMassKg?: number;
-      fatRatioPct?: number;
-      fatFreeMassKg?: number;
-    }
-  >();
+  const byGroupId = new Map<number, MeasurementGroup>();
 
   for (const grp of allGroups) {
     if (grp.category !== undefined && grp.category !== 1) continue;
-    const current = byGroupId.get(grp.grpid) ?? { date: grp.date };
+    const current: MeasurementGroup = byGroupId.get(grp.grpid) ?? {
+      date: grp.date,
+      deviceid: grp.deviceid,
+      extras: new Map(),
+    };
     for (const m of grp.measures ?? []) {
       const val = m.value * Math.pow(10, m.unit);
       if (m.type === 1) current.weightKg = val;
       else if (m.type === 8) current.fatMassKg = val;
       else if (m.type === 6) current.fatRatioPct = val;
       else if (m.type === 5) current.fatFreeMassKg = val;
+      else current.extras.set(m.type, val);
     }
     byGroupId.set(grp.grpid, current);
   }
@@ -501,6 +612,9 @@ export async function syncWithingsMeasurements(options?: {
     )
     .sort((a, b) => a.date - b.date);
 
+  adoptDetachedExtras([...byGroupId.values()], sortedGroups);
+
+  const extraRows = await prepareExtraColumns();
   const existingRows = await readRows(SHEET_ID, MEASUREMENTS_READ_RANGE);
   const existingRefs = existingRows
     .map(parseExistingRowRef)
@@ -518,6 +632,7 @@ export async function syncWithingsMeasurements(options?: {
       formatMetric(grp.fatMassKg, 2),
       formatMetric(grp.fatRatioPct, 2),
       formatMetric(grp.fatFreeMassKg, 3),
+      ...(extraRows ? formatExtras(grp) : []),
     ]);
 
     existingRefs.push({
@@ -531,6 +646,9 @@ export async function syncWithingsMeasurements(options?: {
 
   if (rowsToAppend.length > 0) {
     await appendRows(SHEET_ID, MEASUREMENTS_APPEND_RANGE, rowsToAppend);
+  }
+  if (extraRows) {
+    await fillMissingExtras(existingRows, extraRows, sortedGroups);
   }
 
   const updatedState: StoredWithingsState = {

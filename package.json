@@ -10,7 +10,8 @@
     "dev": "HOST=0.0.0.0 next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "node --test \"lib/*.test.ts\""
   },
   "dependencies": {
     "@types/node": "26.6.12",

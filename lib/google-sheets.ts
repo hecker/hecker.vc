@@ -111,3 +111,50 @@ export async function writeCell(
     body: JSON.stringify({ values: [[value]] }),
   });
 }
+
+// Several ranges in one request. Google skips a null, so that cell keeps its
+// value.
+export async function writeRanges(
+  spreadsheetId: string,
+  data: { range: string; values: (string | null)[][] }[],
+) {
+  if (data.length === 0) return;
+  await request(`${API}/${spreadsheetId}/values:batchUpdate`, SCOPE, {
+    method: "POST",
+    body: JSON.stringify({ valueInputOption: "RAW", data }),
+  });
+}
+
+// Google refuses ranges outside the grid, so a narrow tab has to grow first.
+export async function ensureColumnCount(
+  spreadsheetId: string,
+  title: string,
+  count: number,
+) {
+  const url = `${API}/${spreadsheetId}`;
+  const { sheets } = await request(
+    `${url}?fields=sheets.properties(sheetId,title,gridProperties.columnCount)`,
+    `${SCOPE}.readonly`,
+  );
+  const tab = sheets?.find(
+    (sheet: { properties: { title: string } }) =>
+      sheet.properties.title === title,
+  )?.properties;
+  if (!tab) throw new Error(`Google Sheets has no tab ${title}.`);
+  const missing = count - tab.gridProperties.columnCount;
+  if (missing <= 0) return;
+  await request(`${url}:batchUpdate`, SCOPE, {
+    method: "POST",
+    body: JSON.stringify({
+      requests: [
+        {
+          appendDimension: {
+            sheetId: tab.sheetId,
+            dimension: "COLUMNS",
+            length: missing,
+          },
+        },
+      ],
+    }),
+  });
+}
