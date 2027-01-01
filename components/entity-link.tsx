@@ -3,8 +3,9 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 
 type EntityLinkProps = {
-  /* Path under /public, e.g. "/logos/aniva.png", or an image/data URL */
-  logo: string;
+  /* Path under /public, e.g. "/logos/aniva.png", or an image/data URL.
+     Without it the link has no hover reveal. */
+  logo?: string;
   /* "circle" for people, "rounded" for company marks */
   shape?: "circle" | "rounded";
   /* Without href it renders a plain span: same hover reveal, not a link */
@@ -22,7 +23,7 @@ export default function EntityLink({
   ...linkProps
 }: EntityLinkProps) {
   const entityClassName = className ? `t-entity ${className}` : "t-entity";
-  const logoSlot = (
+  const logoSlot = logo && (
     <span
       className={`t-entity-logo${shape === "circle" ? " is-circle" : ""}`}
       aria-hidden="true"
