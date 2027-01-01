@@ -92,14 +92,13 @@ export default function HomePage() {
         </p>
         <p>
           I also build{" "}
-          <EntityLink href="https://steuer.so/?utm_source=hecker.vc&utm_medium=referral&utm_campaign=personal-site&utm_content=home">
+          <EntityLink
+            href="https://steuer.so/?utm_source=hecker.vc&utm_medium=referral&utm_campaign=personal-site&utm_content=home"
+            logo="/logos/steuer.png"
+          >
             steuer.so
           </EntityLink>
-          , a{" "}
-          <EntityLink href="https://github.com/hecker/steuern">
-            source-available
-          </EntityLink>{" "}
-          tool for preparing your German taxes yourself with your AI agent.
+          , a tool for preparing your German taxes yourself with your AI agent.
         </p>
         <p>
           Curious builder and health enthusiast. <Age /> years old, working out
