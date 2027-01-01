@@ -91,6 +91,16 @@ export default function HomePage() {
           .
         </p>
         <p>
+          I also build{" "}
+          <EntityLink
+            href="https://steuer.so/?utm_source=hecker.vc&utm_medium=referral&utm_campaign=personal-site&utm_content=home"
+            logo="/logos/steuer.png"
+          >
+            steuer.so
+          </EntityLink>
+          , a tool to prep &amp; manage your German taxes with AI.
+        </p>
+        <p>
           Curious builder and health enthusiast. <Age /> years old, working out
           more, currently at{" "}
           <PrefetchLink className="link" href="/weight">

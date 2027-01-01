@@ -239,11 +239,14 @@
 }
 
 /* transitions.dev — entity link hover reveal (01 card resize, inline variant):
-   the logo slot tweens from 0 to its full width while the mark itself
-   fades/scales/unblurs in, pushing the label aside. Pure CSS. */
+   the logo is uncovered from 0 to its full width while the mark itself
+   fades/scales/unblurs in, pushing the rest of the line aside. Only painted
+   positions change, never the layout, so lines cannot break differently.
+   lib/line-shift.ts sets data-shown and data-shifted. */
 :root {
   --entity-size: 1.05em;
   --entity-gap: 0.3em;
+  --entity-slot: calc(var(--entity-size) + var(--entity-gap));
   /* asymmetric like dropdown open/close: reveal fast, collapse quicker */
   --entity-dur-in: 200ms;
   --entity-dur-out: 150ms;
@@ -273,14 +276,46 @@ a .t-digit {
   text-decoration: inherit;
 }
 
+/* The part of a text that is on the line of the logo. */
+.t-shift {
+  position: relative;
+  left: 0;
+  transition: left var(--entity-dur-out) var(--entity-ease);
+}
+
+.t-shift[data-shifted] {
+  left: var(--entity-slot);
+  transition-duration: var(--entity-dur-in);
+}
+
+/* Zero-width anchor in front of the name. */
 .t-entity .t-entity-logo {
   display: inline-block;
+  position: relative;
   width: 0;
   height: var(--entity-size);
   vertical-align: -0.18em;
+}
+
+.t-entity .t-entity-clip {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
   overflow: hidden;
   transition: width var(--entity-dur-out) var(--entity-ease);
-  will-change: width;
+}
+
+.t-entity[data-shown] .t-entity-clip {
+  width: var(--entity-slot);
+  transition-duration: var(--entity-dur-in);
+}
+
+/* No room on the line: fade in beside the text column, nothing slides. */
+.t-entity[data-aside] .t-entity-clip {
+  left: var(--entity-x);
+  width: var(--entity-slot);
+  pointer-events: none;
+  transition: none;
 }
 
 .t-entity .t-entity-logo img {
@@ -308,31 +343,7 @@ a .t-digit {
   border-radius: 9999px;
 }
 
-/* Hover reveal only on real-pointer devices: on touch, tap-hover would
-   reflow the line mid-navigation, and at wrap-boundary widths a growing
-   link can jump lines, escape the cursor, and flicker. */
-@media (hover: hover) and (pointer: fine) {
-  .t-entity:hover .t-entity-logo {
-    width: calc(var(--entity-size) + var(--entity-gap));
-    transition-duration: var(--entity-dur-in);
-  }
-
-  .t-entity:hover .t-entity-logo img {
-    opacity: 1;
-    transform: scale(1);
-    filter: blur(0);
-    transition-duration: var(--entity-dur-in);
-  }
-}
-
-/* Keyboard focus reveals too; focus isn't pointer-position-dependent,
-   so a line jump can't oscillate. */
-.t-entity:focus-visible .t-entity-logo {
-  width: calc(var(--entity-size) + var(--entity-gap));
-  transition-duration: var(--entity-dur-in);
-}
-
-.t-entity:focus-visible .t-entity-logo img {
+.t-entity[data-shown] .t-entity-logo img {
   opacity: 1;
   transform: scale(1);
   filter: blur(0);
@@ -340,7 +351,9 @@ a .t-digit {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .t-shift,
   .t-entity .t-entity-logo,
+  .t-entity .t-entity-clip,
   .t-entity .t-entity-logo img {
     transition: none !important;
   }
@@ -760,12 +773,22 @@ a .t-digit {
   }
 }
 
-/* List variant (e.g. /investments): with a fine pointer it keeps the
-   slide-in reveal and the row truncates instead of wrapping; without one
-   the mark has a reserved slot and just shows. */
+/* List variant (e.g. /investments): with a fine pointer the slot grows in
+   the layout and the row truncates instead of wrapping; without one the
+   mark has a reserved slot and just shows. */
+.t-entity.t-entity-list .t-entity-logo {
+  transition: width var(--entity-dur-out) var(--entity-ease);
+}
+
+.t-entity.t-entity-list[data-shown] .t-entity-logo {
+  width: var(--entity-slot);
+  transition-duration: var(--entity-dur-in);
+}
+
 @media not ((hover: hover) and (pointer: fine)) {
-  .t-entity.t-entity-list .t-entity-logo {
-    width: calc(var(--entity-size) + var(--entity-gap));
+  .t-entity.t-entity-list .t-entity-logo,
+  .t-entity.t-entity-list .t-entity-clip {
+    width: var(--entity-slot);
   }
 
   .t-entity.t-entity-list .t-entity-logo img {
