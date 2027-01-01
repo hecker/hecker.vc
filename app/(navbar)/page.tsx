@@ -98,7 +98,7 @@ export default function HomePage() {
           >
             steuer.so
           </EntityLink>
-          , a tool for preparing your German taxes yourself with your AI agent.
+          , a tool to prep &amp; manage your German taxes with AI.
         </p>
         <p>
           Curious builder and health enthusiast. <Age /> years old, working out
